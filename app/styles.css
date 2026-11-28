@@ -1472,3 +1472,5 @@ body.skin-mobills{--bg:#f4f5fa;--bg2:#f4f5fa;--card:#ffffff;--card2:#f5f6fb;--li
 @media (max-width:899px){
   .mbar,body .hello{position:sticky!important;top:0;z-index:40}
 }
+.saldoedit{display:inline-flex;vertical-align:-3px;color:var(--accent)}
+.saldoedit svg,.saldoedit .ico{width:15px;height:15px}

@@ -279,7 +279,7 @@ function scrInicio() {
       <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="var(--card2)" stroke-width="13" fill="none"/><circle cx="60" cy="60" r="50" stroke="var(--accent)" stroke-width="13" fill="none" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}"/></svg><div class="t"><b>${Math.round(pct * 100)}%</b><small>saldo</small></div></div>
       <div>
         <div class="lbl">Saldo acumulado ${I('trend', 'green')}</div><div class="big">${brl(acum)}</div>
-        <div class="small muted" style="margin-top:4px">Saldo da conta: <b style="color:var(--text)">${brl(conta)}</b></div>
+        <div class="small muted" style="margin-top:4px;cursor:pointer" data-act="saldo" title="Atualizar saldo">Saldo da conta: <b style="color:var(--text)">${brl(conta)}</b> <span class="saldoedit">${I('pen')}</span></div>
       </div>
       ${(() => { const A = V.acc !== 'all' && acc(V.acc); if (!A) return ''; return `<div class="accinfo"><b>${esc(A.kind === 'cartao' ? 'Cartão' : A.type || 'Conta corrente')}</b>${A.agency ? `<span>Ag. ${esc(A.agency)}</span>` : ''}${A.number ? `<span>${A.kind === 'cartao' ? 'Final' : 'Conta'} ${esc(A.number)}</span>` : ''}</div>`; })()}
     </div>
@@ -1433,6 +1433,21 @@ function render(keepScroll = true) {
 
 /* ======================= Modal / toast ======================= */
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2400); }
+// Atualizar o saldo da conta direto na tela de início
+function saldoModal(a) {
+  openModal(`<h3>Atualizar saldo</h3><div class="between" style="justify-content:flex-start;gap:12px;margin:-4px 0 14px">${accLogo(a, 'banklogo')}<span><b>${esc(a.name)}</b><small class="muted" style="display:block">Saldo no app agora: ${brl(accBalance(a))}</small></span></div>
+  <form id="sf"><label class="f"><span>Saldo atual no banco</span><input class="in" name="v" inputmode="decimal" value="${num2(accBalance(a))}" style="font-size:22px;font-weight:700"></label>
+  <p class="muted small" style="margin-top:-8px">Coloque o saldo que aparece hoje no app do seu banco. Daqui pra frente, receitas somam e despesas diminuem.</p>
+  <button class="btn primary">Salvar saldo</button></form>`);
+  const f = $('#sf'), inp = f.v; setTimeout(() => { inp.focus(); inp.select(); }, 80);
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = r2(parseMoney(inp.value));
+    if (!Number.isFinite(v)) return toast('Digite um valor válido');
+    if (v !== accBalance(a)) { a.balance = v; a.balanceDate = T0; a.balanceIncl = LIVE().filter(t => t.accountId === a.id && t.date === T0).map(t => t.id); save(); }
+    closeModal(); render(); toast('Saldo atualizado: ' + brl(v));
+  });
+}
 function openModal(html, cls = '') {
   $('#modal').innerHTML = `<div class="bk" data-act="close-bk"><div class="sheet ${cls}"><div class="grab"></div><button type="button" class="xclose" data-act="close-modal" aria-label="Fechar">${I('x')}</button>${html}</div></div>`;
   document.body.style.overflow = 'hidden';
@@ -1866,7 +1881,14 @@ document.addEventListener('click', async e => {
     case 'premium': paywall(); break;
     case 'delete-account': deleteAccount(); break;
     case 'back': V.sub = null; render(false); break;
-    case 'acc': V.acc = id; render(); break;
+    case 'acc': {
+      const a0 = acc(id);
+      if (V.tab === 'inicio' && !V.sub && a0 && a0.kind !== 'cartao' && V.acc === id) { saldoModal(a0); break; } // 2º toque: atualizar saldo
+      const first = V.acc !== id; V.acc = id; render();
+      if (first && V.tab === 'inicio' && !V.sub && a0 && a0.kind !== 'cartao' && !S.settings.tipSaldo) { S.settings.tipSaldo = 1; save(); toast('Toque de novo no banco para atualizar o saldo'); }
+      break; }
+    case 'saldo': { const a0 = V.acc !== 'all' ? acc(V.acc) : S.accounts.filter(x => x.kind !== 'cartao').length === 1 ? S.accounts.find(x => x.kind !== 'cartao') : null;
+      if (a0) saldoModal(a0); else toast('Toque no banco que deseja atualizar'); break; }
     case 'set': { const k = el.dataset.k; let v = el.dataset.v; if (k === 'chart' && v !== 'resumo' && needPremium('Gráficos completos')) break; if (k === 'projN' || k === 'balN') v = +v; if (k === 'balN') V.balsel = null; V[k] = v; if (k === 'projN') V.projSel = null; if (k === 'mode' && v === 'periodo') { const [a, b] = range('mensal'); V.from = a; V.to = b; } render(); break; }
     case 'nav': { const d = +el.dataset.d; if (el.dataset.m === 'm') V.ym = ymAdd(V.ym, d); else V.year += d; V.calDay = null; render(); break; }
     case 'nav-today': V.ym = T0.slice(0, 7); V.year = +T0.slice(0, 4); V.calDay = null; render(); break;
