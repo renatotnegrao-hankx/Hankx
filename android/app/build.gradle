@@ -23,6 +23,6 @@ android {
 }
 
 dependencies {
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:+'
-    implementation 'com.google.androidbrowserhelper:billing:+'
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    implementation 'com.google.androidbrowserhelper:billing:1.2.0'
 }
