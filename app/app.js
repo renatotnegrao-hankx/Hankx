@@ -1088,7 +1088,8 @@ async function boot() {
 /* ======================= Modo demonstração ======================= */
 // conta de demonstração: recebe dados fictícios (salvos na nuvem dessa conta)
 const DEMO_EMAIL = 'admin@kidsbill.com.br';
-const isDemoAcc = () => (CL.session?.user?.email || '').toLowerCase() === DEMO_EMAIL;
+const DEMO_EMAILS = [DEMO_EMAIL, 'revisor.play@hankx.com.br']; // contas com dados de exemplo (inclui o login do revisor do Google Play)
+const isDemoAcc = () => DEMO_EMAILS.includes((CL.session?.user?.email || '').toLowerCase());
 function demoData() {
   const d = defaults(), C = n => (d.categories.find(c => c.name === n) || d.categories[0]).id;
   d.profile = { name: 'Ana Demonstração', email: CL.session?.user?.email || DEMO_EMAIL, birth: '', cep: '', city: 'São Paulo', uf: 'SP', photo: '' };
