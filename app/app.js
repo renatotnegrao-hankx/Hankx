@@ -182,6 +182,11 @@ function balanceAt(date, paidOnly = false) {
 // Regra única em todas as telas: saldo do dia = saldo informado + entradas − saídas com data até o dia.
 // Saldo da conta (hoje) = esse mesmo cálculo na data de hoje.
 function saldoAtual() { return balanceAt(T0); }
+// Projeção: só de hoje em diante. Antes de hoje não há saldo projetado (null = "—").
+const saldoProj = (date, paidOnly = false) => date < T0 ? null : balanceAt(date, paidOnly);
+// Saldo acumulado do painel: período com hoje → hoje; futuro → fim do período; passado → saldo de hoje
+const acumAte = (b, paidOnly = false) => balanceAt(b > T0 && !(V.mode !== 'todos' && rangeHasToday()) ? b : T0, paidOnly);
+function rangeHasToday() { const [a, b] = range(V.mode); return a <= T0 && T0 <= b; }
 function accBalance(a) {
   let s = accBase(a);
   for (const t of LIVE()) if (t.accountId === a.id && t.date <= T0) s += sign(t);
@@ -253,7 +258,7 @@ function scrInicio() {
   const [a, b] = range();
   const list = txIn(a, b);
   const rec = sumType(list, 'receita'), desp = sumType(list, 'despesa'), per = r2(rec - desp);
-  const acum = balanceAt(b > T0 && V.mode === 'todos' ? '9999-12-31' : b, V.status === 'realizados');
+  const acum = acumAte(V.mode === 'todos' && b > T0 ? '9999-12-31' : b, V.status === 'realizados');
   const conta = saldoAtual(), dia = balanceAt(T0);
   const pct = rec > 0 ? Math.max(0, Math.min(1, per / rec)) : 0;
   const C = 2 * Math.PI * 50;
@@ -307,7 +312,7 @@ function scrCalendario() {
     const inc = sumType(L, 'receita'), out = sumType(L, 'despesa'); bal += inc - out;
     let lines = '';
     if (V.calView === 'saldo') {
-      lines += `<div class="${bal >= 0 ? 'green' : 'red'}">${shortN(bal)}</div>`; // saldo em todos os dias
+      if (key >= T0) lines += `<div class="${bal >= 0 ? 'green' : 'red'}">${shortN(bal)}</div>`; // saldo de hoje em diante
       if (L.length) lines += `<div class="x">${inc ? `<span class="blue">+${Math.round(inc).toLocaleString('pt-BR')}</span> ` : ''}${out ? `<span class="orange">-${Math.round(out).toLocaleString('pt-BR')}</span>` : ''}</div>`;
     } else if (L.length) {
       const net = inc - out; lines += `<div class="${net >= 0 ? 'green' : 'red'}">${shortN(net)}</div>`;
@@ -400,16 +405,16 @@ function flowTable() {
   const groups = {};
   for (const t of L) { const k = mode === 'ano' ? t.date.slice(0, 7) : t.date; (groups[k] ||= []).push(t); }
   const keys = Object.keys(groups).sort();
-  let rows = '', tr = 0, td = 0, fin = balanceAt(b);
+  let rows = '', tr = 0, td = 0, fin = saldoProj(b);
   for (const k of keys) {
     const G = groups[k], r = sumType(G, 'receita'), d = sumType(G, 'despesa'); tr += r; td += d;
-    const end = mode === 'ano' ? `${k}-31` : k, sb = balanceAt(end);
+    const end = mode === 'ano' ? `${k}-31` : k, sb = saldoProj(end);
     const lab = mode === 'ano' ? `${MES3[+k.slice(5) - 1]}/${k.slice(2, 4)}` : `${k.slice(8)}-${k.slice(5, 7)}-${k.slice(2, 4)}`;
     const op = V.open['f' + k];
-    rows += `<tr data-act="toggle-open" data-k="f${k}"><td>${lab} ${I(op ? 'up' : 'down')}</td><td class="green">${r ? brl(r) : '—'}</td><td class="red">${d ? brl(d) : '—'}</td><td class="${sb >= 0 ? 'green' : 'red'}"><b>${brl(sb)}</b></td></tr>`;
+    rows += `<tr data-act="toggle-open" data-k="f${k}"><td>${lab} ${I(op ? 'up' : 'down')}</td><td class="green">${r ? brl(r) : '—'}</td><td class="red">${d ? brl(d) : '—'}</td><td class="${sb == null ? 'muted' : sb >= 0 ? 'green' : 'red'}"><b>${sb == null ? '—' : brl(sb)}</b></td></tr>`;
     if (op) rows += G.map(t => `<tr class="sub"><td colspan="2">${esc(t.desc || cat(t.categoryId)?.name || '')}</td><td colspan="2" class="${t.type === 'receita' ? 'green' : 'red'}">${t.type === 'receita' ? '+' : '-'}${brl(t.amount)}</td></tr>`).join('');
   }
-  return `<div class="card" style="padding:0;overflow:hidden"><table class="table"><tr><th>${mode === 'ano' ? 'MÊS' : 'DIA'}</th><th>RECEITA</th><th>DESPESA</th><th>SALDO</th></tr>${rows || '<tr><td colspan="4" class="muted" style="text-align:center">Sem lançamentos</td></tr>'}<tr class="tot"><td>Total</td><td class="green">${brl(tr)}</td><td class="red">${brl(td)}</td><td class="${fin >= 0 ? 'green' : 'red'}">${brl(fin)}</td></tr></table></div>`;
+  return `<div class="card" style="padding:0;overflow:hidden"><table class="table"><tr><th>${mode === 'ano' ? 'MÊS' : 'DIA'}</th><th>RECEITA</th><th>DESPESA</th><th>SALDO</th></tr>${rows || '<tr><td colspan="4" class="muted" style="text-align:center">Sem lançamentos</td></tr>'}<tr class="tot"><td>Total</td><td class="green">${brl(tr)}</td><td class="red">${brl(td)}</td><td class="${fin == null ? 'muted' : fin >= 0 ? 'green' : 'red'}">${fin == null ? '—' : brl(fin)}</td></tr></table></div>`;
 }
 function catAgg(type, mode) {
   const [a, b] = range(mode);
@@ -1248,7 +1253,7 @@ function scrInicioDesk() {
   const [a, b] = range();
   const list = txIn(a, b);
   const rec = sumType(list, 'receita'), desp = sumType(list, 'despesa');
-  const acum = balanceAt(b, V.status === 'realizados'), conta = saldoAtual();
+  const acum = acumAte(b, V.status === 'realizados'), conta = saldoAtual();
   const recP = sumType(list.filter(t => t.paid), 'receita'), despP = sumType(list.filter(t => t.paid), 'despesa');
   const cards = S.accounts.filter(x => x.kind === 'cartao');
   const cardOpen = r2(LIVE().filter(t => cards.some(c => c.id === t.accountId) && !t.paid && t.type === 'despesa').reduce((s2, t) => s2 + +t.amount, 0));
@@ -1746,13 +1751,13 @@ function cashMatrix(Y) {
     return ids.map(id => ({ label: cat(id)?.name || 'Sem categoria', vals: mon.map(m => r2(txY.filter(t => t.type === ty && (t.categoryId || '') === id && +t.date.slice(5, 7) === m + 1).reduce((s, t) => s + +t.amount, 0))) })).sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
   };
   const tot = (L) => mon.map(m => r2(L.reduce((s, r) => s + r.vals[m], 0)));
-  rows.push({ label: 'Saldo inicial', vals: starts.map(s => balanceAt(addDays(s, -1))), kind: 'h', noTotal: true });
+  rows.push({ label: 'Saldo inicial', vals: starts.map(s => s <= T0 ? null : balanceAt(addDays(s, -1))), kind: 'h', noTotal: true });
   rows.push({ label: 'RECEITAS', kind: 'sec' });
   const R = byCat('receita'); rows.push(...R); const TR = tot(R); rows.push({ label: 'Total de receitas', vals: TR, kind: 'h' });
   rows.push({ label: 'DESPESAS', kind: 'sec' });
   const D = byCat('despesa'); rows.push(...D); const TD = tot(D); rows.push({ label: 'Total de despesas', vals: TD, kind: 'h' });
   rows.push({ label: 'Saldo do mês', vals: mon.map(m => r2(TR[m] - TD[m])), kind: 'h' });
-  rows.push({ label: 'Saldo acumulado', vals: ends.map(e => balanceAt(e)), kind: 'h', noTotal: true, last: true });
+  rows.push({ label: 'Saldo acumulado', vals: ends.map(e => saldoProj(e)), kind: 'h', noTotal: true, last: true });
   for (const r of rows) if (r.vals) r.total = r.noTotal ? (r.last ? r.vals[11] : r.vals[0]) : r2(r.vals.reduce((s, v) => s + v, 0));
   return rows;
 }
@@ -1792,7 +1797,7 @@ async function repPdf() {
   const rows = cashMatrix(Y);
   $('#print').innerHTML = `<h2 style="margin:0 0 6px">Controle de Caixa ${Y}${V.acc !== 'all' ? ' – ' + esc(acc(V.acc)?.name) : ''}</h2><div style="margin-bottom:8px">${esc(S.profile.name || '')} · gerado em ${fmtD(T0)}</div>
   <table><tr class="h"><td>Descrição</td>${MES3.map(m => `<td>${m}</td>`).join('')}<td>Total</td></tr>
-  ${rows.map(r => r.vals ? `<tr class="${r.kind === 'h' ? 'h' : ''}"><td>${esc(r.label)}</td>${r.vals.map(v => `<td>${num2(v)}</td>`).join('')}<td>${num2(r.total)}</td></tr>` : `<tr><td colspan="14"><b>${r.label}</b></td></tr>`).join('')}</table>`;
+  ${rows.map(r => r.vals ? `<tr class="${r.kind === 'h' ? 'h' : ''}"><td>${esc(r.label)}</td>${r.vals.map(v => `<td>${v == null ? '' : num2(v)}</td>`).join('')}<td>${r.total == null ? '' : num2(r.total)}</td></tr>` : `<tr><td colspan="14"><b>${r.label}</b></td></tr>`).join('')}</table>`;
   toast('Na tela de impressão, escolha "Salvar como PDF" ou compartilhe');
   setTimeout(() => window.print(), 400);
 }
@@ -1816,11 +1821,10 @@ async function repExcel() {
 async function repCsv() {
   const Y = await pickYear('Fluxo de Caixa Diário'); if (!Y) return;
   const lines = ['Data;Entradas;Saídas;Saldo do dia;Saldo acumulado'];
-  let bal = balanceAt(`${Y - 1}-12-31`);
   for (let d = `${Y}-01-01`; d <= `${Y}-12-31`; d = addDays(d, 1)) {
     const L = LIVE().filter(t => accOk(t) && t.date === d);
-    const inc = sumType(L, 'receita'), out = sumType(L, 'despesa'); bal = r2(bal + inc - out);
-    if (L.length) lines.push([fmtD(d), num2(inc), num2(out), num2(inc - out), num2(bal)].join(';'));
+    const inc = sumType(L, 'receita'), out = sumType(L, 'despesa'), bal = saldoProj(d);
+    if (L.length || d === T0) lines.push([fmtD(d), num2(inc), num2(out), num2(inc - out), bal == null ? '' : num2(bal)].join(';'));
   }
   saveFile(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), `fluxo-de-caixa-diario-${Y}.csv`);
 }
