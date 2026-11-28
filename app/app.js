@@ -164,11 +164,11 @@ function txIn(a, b, o = {}) {
 // Saldo da conta: o usuário informa o SALDO ATUAL (o que aparece hoje no banco) e a data em que informou.
 // Lançamentos até essa data já estão nesse saldo; os seguintes somam (receitas) ou subtraem (despesas).
 const ALL = () => true;
-const PAGO_OU_VENCIDO = t => t.paid || t.date < T0;
 function accBase(a, pred = ALL) {
   if (!a.balanceDate) return +a.initial || 0; // contas antigas: saldo inicial
   let s = +a.balance || 0;
-  for (const t of LIVE()) if (t.accountId === a.id && t.date <= a.balanceDate && pred(t)) s -= sign(t);
+  const inc = a.balanceIncl ? new Set(a.balanceIncl) : null;
+  for (const t of LIVE()) if (t.accountId === a.id && pred(t) && (t.date < a.balanceDate || (t.date === a.balanceDate && (!inc || inc.has(t.id))))) s -= sign(t);
   return s;
 }
 function initialSum(pred = ALL) {
@@ -179,15 +179,12 @@ function balanceAt(date, paidOnly = false) {
   for (const t of LIVE()) if (accOk(t) && t.date <= date && (!paidOnly || t.paid)) s += sign(t);
   return r2(s);
 }
-// saldo atual = lançamentos realizados + pendentes já vencidos
-function saldoAtual() {
-  let s = initialSum(PAGO_OU_VENCIDO);
-  for (const t of LIVE()) if (accOk(t) && PAGO_OU_VENCIDO(t)) s += sign(t);
-  return r2(s);
-}
+// Regra única em todas as telas: saldo do dia = saldo informado + entradas − saídas com data até o dia.
+// Saldo da conta (hoje) = esse mesmo cálculo na data de hoje.
+function saldoAtual() { return balanceAt(T0); }
 function accBalance(a) {
-  let s = accBase(a, PAGO_OU_VENCIDO);
-  for (const t of LIVE()) if (t.accountId === a.id && PAGO_OU_VENCIDO(t)) s += sign(t);
+  let s = accBase(a);
+  for (const t of LIVE()) if (t.accountId === a.id && t.date <= T0) s += sign(t);
   return r2(s);
 }
 const sumType = (list, ty) => r2(list.filter(t => t.type === ty).reduce((s, t) => s + +t.amount, 0));
@@ -1628,7 +1625,7 @@ function accForm(id) {
     const name = (f.logo.value ? f.bankName.value : f.name.value.trim()) || f.name.value.trim();
     if (!name) { toast('Escolha o banco ou digite um nome'); $('#bkpanel').style.display = 'block'; return; }
     const o = { name, color: f.color.value, kind: a.kind || 'conta', logo: f.logo.value, bankName: f.bankName.value };
-    if (isCard) { o.dueDay = f.dueDay.value; o.limit = parseMoney(f.limit.value); o.initial = 0; } else { o.type = f.type.value; { const v = r2(parseMoney(f.initial.value)); if (!id || v !== accBalance(a)) { o.balance = v; o.balanceDate = T0; } } o.agency = f.agency.value.trim(); o.number = f.number.value.trim(); }
+    if (isCard) { o.dueDay = f.dueDay.value; o.limit = parseMoney(f.limit.value); o.initial = 0; } else { o.type = f.type.value; { const v = r2(parseMoney(f.initial.value)); if (!id || v !== accBalance(a)) { o.balance = v; o.balanceDate = T0; o.balanceIncl = id ? LIVE().filter(t => t.accountId === id && t.date === T0).map(t => t.id) : []; } } o.agency = f.agency.value.trim(); o.number = f.number.value.trim(); }
     let target = a;
     if (id) Object.assign(a, o); else { target = { id: 'acc_' + uid(), isDefault: false, ...o }; S.accounts.push(target); }
     if (f.isDefault.checked) S.accounts.forEach(x => x.isDefault = x === target); else if (target.isDefault && S.accounts.length > 1) { target.isDefault = false; }
@@ -1936,7 +1933,7 @@ document.addEventListener('click', async e => {
     }
     case 'clear': {
       const r = await ask('Limpar dados?', 'Apaga todos os lançamentos e dívidas e zera o saldo inicial das contas' + (syncOn() ? ', também na nuvem' : '') + '. Contas, categorias, perfil e tema são mantidos. Faça um backup antes.', [['y', 'Apagar tudo', 'danger']]);
-      if (!r) return; S.transactions = []; S.debts = []; S.accounts.forEach(a => { a.initial = 0; delete a.balance; delete a.balanceDate; }); save(); render(); toast('Dados apagados'); break;
+      if (!r) return; S.transactions = []; S.debts = []; S.accounts.forEach(a => { a.initial = 0; delete a.balance; delete a.balanceDate; delete a.balanceIncl; }); save(); render(); toast('Dados apagados'); break;
     }
   }
 });
