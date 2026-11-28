@@ -16,7 +16,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
       - name: Compilar
-        run: gradle -p android assembleRelease bundleRelease --no-daemon --stacktrace
+        run: gradle -p android assembleRelease --no-daemon --stacktrace && gradle -p android bundleRelease -Pplay=1 --no-daemon --stacktrace
       - name: Separar arquivos
         run: |
           mkdir dist
