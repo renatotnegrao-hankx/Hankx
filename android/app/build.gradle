@@ -2,12 +2,12 @@ plugins { id 'com.android.application' }
 
 android {
     namespace 'br.com.hankx.financas'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'br.com.hankx.financas'
         minSdk 21
-        targetSdk 34
+        targetSdk 36
         // APK do site paga pelo Mercado Pago; AAB do Google Play usa o faturamento do Google Play
         manifestPlaceholders = [startUrl: project.hasProperty('play') ? 'https://hankx.com.br/app/?src=play' : 'https://hankx.com.br/app/?src=apk']
         versionCode 4
