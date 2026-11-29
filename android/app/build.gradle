@@ -10,8 +10,8 @@ android {
         targetSdk 36
         // APK do site paga pelo Mercado Pago; AAB do Google Play usa o faturamento do Google Play
         manifestPlaceholders = [startUrl: project.hasProperty('play') ? 'https://hankx.com.br/app/?src=play' : 'https://hankx.com.br/app/?src=apk']
-        versionCode 6
-        versionName '1.0.5'
+        versionCode 7
+        versionName '1.0.6'
     }
     buildTypes {
         release { minifyEnabled false }
