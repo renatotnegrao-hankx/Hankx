@@ -35,11 +35,17 @@ Deno.serve(async (req) => {
     const { purchaseToken, sku } = await req.json();
     if (!purchaseToken) return json({ error: 'Compra sem token.' }, 400);
 
+    if (!['premium_mensal', 'premium_anual', 'premium_vitalicio'].includes(sku)) return json({ error: 'Produto desconhecido.' }, 400);
+
     const pkg = Deno.env.get('PLAY_PACKAGE') ?? 'br.com.hankx.financas';
     const access = await googleToken(JSON.parse(Deno.env.get('GOOGLE_SERVICE_ACCOUNT')!));
     const base = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${pkg}/purchases`;
     const H = { Authorization: `Bearer ${access}` };
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    // um comprovante vale para uma única conta
+    const { data: owners, error: ownErr } = await admin.from('profiles').select('id').eq('provider_ref', purchaseToken).neq('id', user.id).limit(1);
+    if (ownErr) throw ownErr;
+    if (owners?.length) return json({ error: 'Esta compra já está ligada a outra conta.' }, 409);
     let active = false, until: string | null = null, plan = 'mensal', orderId = '';
 
     if (sku && String(sku).includes('vitalicio')) {
@@ -47,19 +53,25 @@ Deno.serve(async (req) => {
       const p = await r.json();
       if (!r.ok) return json({ error: 'Google Play recusou a consulta.', detail: p }, 502);
       active = p.purchaseState === 0; plan = 'vitalicio'; until = '9999-12-31T00:00:00Z'; orderId = p.orderId || purchaseToken;
-      if (active && p.acknowledgementState === 0)
-        await fetch(`${base}/products/${sku}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: '{}' });
+      if (active && p.acknowledgementState === 0) {
+        const k = await fetch(`${base}/products/${sku}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: '{}' });
+        if (!k.ok) throw new Error('Falha ao confirmar a compra no Google: ' + k.status);
+      }
     } else {
       const r = await fetch(`${base}/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`, { headers: H });
       const s = await r.json();
       if (!r.ok) return json({ error: 'Google Play recusou a consulta.', detail: s }, 502);
-      active = ['SUBSCRIPTION_STATE_ACTIVE', 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD'].includes(s.subscriptionState);
       const items = s.lineItems || [];
       until = items.map((i: any) => i.expiryTime).sort().pop() || null;
+      // assinatura cancelada continua valendo até o fim do período pago
+      active = ['SUBSCRIPTION_STATE_ACTIVE', 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD', 'SUBSCRIPTION_STATE_CANCELED'].includes(s.subscriptionState)
+        && !!until && Date.parse(until) > Date.now();
       const productId = items[0]?.productId || '';
       plan = productId.includes('anual') ? 'anual' : 'mensal'; orderId = s.latestOrderId || purchaseToken;
-      if (s.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_PENDING' && productId)
-        await fetch(`${base}/subscriptions/${productId}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: '{}' });
+      if (active && s.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_PENDING' && productId) {
+        const k = await fetch(`${base}/subscriptions/${productId}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: '{}' });
+        if (!k.ok) throw new Error('Falha ao confirmar a compra no Google: ' + k.status);
+      }
     }
     if (active && until) {
       await admin.from('payments').upsert({ user_id: user.id, email: user.email, provider: 'googleplay', plan, amount: PRICE[plan], status: 'approved', external_id: 'gp:' + orderId },

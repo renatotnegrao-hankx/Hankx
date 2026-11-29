@@ -813,7 +813,15 @@ const sb = CLOUD_ON ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabase
 const CL = { session: null, profile: null, busy: false, err: '', timer: null, ready: false, last: 0, dirty: false, recovery: false };
 // origem do app Android: ?src=apk (baixado do site, paga pelo Mercado Pago) ou ?src=play (Google Play, paga pela Play)
 const APP_SRC = (() => { try { const m = location.search.match(/[?&]src=(apk|play)\b/); if (m) localStorage.setItem('hankx-src', m[1]); return localStorage.getItem('hankx-src') || ''; } catch (e) { return ''; } })();
-const IS_TWA = (() => { try { if (APP_SRC === 'apk') return false; if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('hankx-twa', '1'); return sessionStorage.getItem('hankx-twa') === '1'; } catch (e) { return false; } })(); // só o app da Google Play usa a cobrança da Play
+const IS_TWA = (() => {
+  const q = location.search;
+  if (/[?&]src=apk\b/.test(q)) { try { sessionStorage.removeItem('hankx-twa'); } catch (e) {} return false; }
+  const play = /[?&]src=play\b/.test(q);
+  try {
+    if (play || (APP_SRC !== 'apk' && document.referrer.startsWith('android-app://br.com.hankx.financas'))) sessionStorage.setItem('hankx-twa', '1');
+    return sessionStorage.getItem('hankx-twa') === '1';
+  } catch (e) { return play; }
+})(); // só o app da Google Play usa a cobrança da Play
 const uidOf = () => CL.session?.user?.id;
 function isPremium() {
   if (!CLOUD_ON || isAdmin()) return true;
@@ -876,23 +884,29 @@ function paywall(reason = '') {
 async function subscribe(plan) {
   if (!CLOUD_ON) return toast('A assinatura fica disponível depois que a nuvem for configurada.');
   const btn = $('#pwgo'); btn.disabled = true; btn.textContent = 'Abrindo pagamento…';
+  const reset = () => { btn.disabled = false; btn.textContent = 'Assinar Premium'; };
   try {
-    if (IS_TWA && 'getDigitalGoodsService' in window) return await playBuy(plan);
-    if (IS_TWA) throw new Error('Atualize o app pela Play Store para assinar.');
+    // no app da Google Play nunca abre o Mercado Pago
+    if (IS_TWA) { await playBuy(plan); return; }
     const { data, error } = await sb.functions.invoke('mp-subscribe', { body: { plan } });
     if (error || !data?.url) throw new Error(data?.error || 'Não foi possível abrir o pagamento agora. Tente de novo.');
     location.href = data.url;
-  } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = 'Assinar Premium'; }
+  } catch (e) { if (e.name !== 'AbortError') toast(e.message); reset(); }
 }
 async function playBuy(plan) {
-  await window.getDigitalGoodsService('https://play.google.com/billing');
+  const PLAY = 'https://play.google.com/billing';
+  if (!('getDigitalGoodsService' in window)) throw new Error('Pagamento pelo Google Play indisponível. Atualize o Chrome e o app pela Play Store.');
   const sku = (CFG.playSkus || {})[plan];
-  const service = await window.getDigitalGoodsService('https://play.google.com/billing');
-  const req = new PaymentRequest([{ supportedMethods: 'https://play.google.com/billing', data: { sku } }], { total: { label: 'Total', amount: { currency: 'BRL', value: '0' } } });
+  let items;
+  try { items = await (await window.getDigitalGoodsService(PLAY)).getDetails([sku]); }
+  catch (e) { throw new Error('Não foi possível acessar o Google Play (' + e.message + ').'); }
+  if (!items.length) throw new Error('Plano não encontrado no Google Play (' + sku + ').');
+  const req = new PaymentRequest([{ supportedMethods: PLAY, data: { sku } }]);
   const res = await req.show();
-  const { data, error } = await sb.functions.invoke('play-verify', { body: { purchaseToken: res.details.purchaseToken, sku } });
+  const token = res.details.purchaseToken || res.details.token;
+  const { data, error } = await sb.functions.invoke('play-verify', { body: { purchaseToken: token, sku } });
   await res.complete(error || !data?.active ? 'fail' : 'success');
-  if (error || !data?.active) throw new Error('Não foi possível confirmar a compra. Tente de novo em instantes.');
+  if (error || !data?.active) throw new Error('Não foi possível confirmar a compra. Feche e abra o app para tentar de novo.');
   await cloudLoadProfile(); closeModal(); applyTheme(); render(); toast('Premium ativado! 🎉');
 }
 async function playRestore() {
