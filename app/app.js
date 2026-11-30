@@ -88,6 +88,7 @@ const P = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01" stroke-width="2.2"/>',
   up: '<circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5"/>',
   down2: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/>',
+  exit: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
 };
 const I = (n, cls = '') => `<span class="ico ${cls}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg></span>`;
@@ -1184,6 +1185,15 @@ function showLogin(msg = '') {
     render(false); syncNow();
   });
 }
+async function exitToSite() {
+  if (!await ask('Sair e voltar ao site?', 'Sua sessão será encerrada neste computador.', [['y', 'Sair', 'danger']])) return;
+  if (CLOUD_ON && CL.dirty) {
+    await cloudPush();
+    if (CL.dirty) return toast('Ainda não foi possível salvar na nuvem. Verifique a internet e tente sair de novo.');
+  }
+  await logout();
+  location.href = '../';
+}
 function logout() { if (CLOUD_ON) return cloudLogout(); try { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(AUTH_KEY); } catch (e) {} V.tab = 'inicio'; V.sub = null; showLogin(); }
 
 
@@ -1439,7 +1449,8 @@ function render(keepScroll = true) {
   $('#tabbar').innerHTML = `<div class="brand"><img src="icons/logo.png?v=4" alt=""><b>Hankx</b></div><button class="snew" data-act="new-tx">${I('plus')} Novo lançamento</button>` + TABS.map(([k, ic, l]) => {
     const isX = V.tab === 'ajustes' && DX.some(d => d[0] === V.sub);
     const b = `<button class="${V.tab === k && !(k === 'ajustes' && isX) ? 'on' : ''}" data-act="tab" data-v="${k}">${I(ic)}<span>${l}</span></button>`;
-    return k === 'ajustes' ? `<div class="dxl">FERRAMENTAS</div>` + DX.map(([s, i2, l2]) => `<button class="dx ${V.tab === 'ajustes' && V.sub === s ? 'on' : ''}" data-act="go" data-sub="${s}">${I(i2)}<span>${l2}</span></button>`).join('') + b : b; }).join('');
+    return k === 'ajustes' ? `<div class="dxl">FERRAMENTAS</div>` + DX.map(([s, i2, l2]) => `<button class="dx ${V.tab === 'ajustes' && V.sub === s ? 'on' : ''}" data-act="go" data-sub="${s}">${I(i2)}<span>${l2}</span></button>`).join('') + b : b; }).join('')
+    + (IS_TWA ? '' : `<button class="dx" data-act="exit-site">${I('exit')}<span>Sair</span></button>`); // só no computador (classe dx)
   $('#fab').innerHTML = I('plus');
   $('#fab').classList.toggle('hide', !isLogged() || V.tab === 'ajustes' || V.tab === 'graficos');
   if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
@@ -1954,6 +1965,7 @@ document.addEventListener('click', async e => {
     case 'admin-user': adminUser(id); break;
     case 'cloud-save': await cloudPush(); toast(CL.err || 'Salvo na nuvem'); render(); break;
     case 'demo-reset': { const r = await ask('Recarregar a demonstração?', 'Apaga os dados desta conta e coloca de novo os dados fictícios de exemplo.', [['y', 'Recarregar', 'danger']]); if (r) { S = demoData(); save(); applyTheme(); V.tab = 'inicio'; V.sub = null; render(false); toast('Dados de demonstração carregados'); } break; }
+    case 'exit-site': await exitToSite(); break;
     case 'logout': { const r = await ask('Sair do app?', 'Seus lançamentos continuam salvos neste aparelho.', [['y', 'Sair', 'danger']]); if (r) logout(); break; }
     case 'rep-caixa': if (needPremium('Relatórios em Excel, PDF e CSV')) break; repCaixa(); break;
     case 'rep-pdf': if (needPremium('Relatórios em Excel, PDF e CSV')) break; repPdf(); break;
