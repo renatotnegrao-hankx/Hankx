@@ -10,8 +10,8 @@ android {
         targetSdk 36
         // Todas as versões Android cobram as assinaturas pelo Google Play
         manifestPlaceholders = [startUrl: 'https://hankx.com.br/app/?src=play']
-        versionCode 9
-        versionName '1.0.7'
+        versionCode 10
+        versionName '1.0.8'
     }
     buildTypes {
         release { minifyEnabled false }

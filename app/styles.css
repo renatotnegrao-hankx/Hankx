@@ -1476,7 +1476,7 @@ body.skin-mobills{--bg:#f4f5fa;--bg2:#f4f5fa;--card:#ffffff;--card2:#f5f6fb;--li
 .saldoedit svg,.saldoedit .ico{width:15px;height:15px}
 
 /* ===== Tablet em pé (600–899px): mais largura e duas colunas ===== */
-@media (min-width:600px) and (max-width:899px){
+@media (min-width:560px) and (max-width:899px) and (min-height:560px){
   #app{max-width:880px}
   .tabbar{max-width:880px}
   .fab{right:max(22px,calc(50% - 418px))}
