@@ -8,10 +8,10 @@ android {
         applicationId 'br.com.hankx.financas'
         minSdk 24
         targetSdk 36
-        // APK do site paga pelo Mercado Pago; AAB do Google Play usa o faturamento do Google Play
-        manifestPlaceholders = [startUrl: project.hasProperty('play') ? 'https://hankx.com.br/app/?src=play' : 'https://hankx.com.br/app/?src=apk']
-        versionCode 8
-        versionName '1.0.6'
+        // Todas as versões Android cobram as assinaturas pelo Google Play
+        manifestPlaceholders = [startUrl: 'https://hankx.com.br/app/?src=play']
+        versionCode 9
+        versionName '1.0.7'
     }
     buildTypes {
         release { minifyEnabled false }

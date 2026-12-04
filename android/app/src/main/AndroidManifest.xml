@@ -9,7 +9,8 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Translucent.NoTitleBar">
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
 
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
 
@@ -36,6 +37,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="hankx.com.br" android:pathPrefix="/app" />
             </intent-filter>
+        </activity>
+
+        <!-- Obrigatório na androidbrowserhelper 2.x: sem ele o app fecha ao abrir -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+            android:exported="false">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="https://hankx.com.br/app/" />
         </activity>
 
         <provider
