@@ -1474,3 +1474,15 @@ body.skin-mobills{--bg:#f4f5fa;--bg2:#f4f5fa;--card:#ffffff;--card2:#f5f6fb;--li
 }
 .saldoedit{display:inline-flex;vertical-align:-3px;color:var(--accent)}
 .saldoedit svg,.saldoedit .ico{width:15px;height:15px}
+
+/* ===== Tablet em pé (600–899px): mais largura e duas colunas ===== */
+@media (min-width:600px) and (max-width:899px){
+  #app{max-width:880px}
+  .tabbar{max-width:880px}
+  .fab{right:max(22px,calc(50% - 418px))}
+  .scr{padding-left:22px;padding-right:22px}
+  .split:not(.cal-split):not(.proj-split):not(.donut-split){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  .split>.col>h2:first-child,.split>.col>.between:first-child h2{margin-top:0}
+  .bklist{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #modal .sheet{max-width:640px}
+}
