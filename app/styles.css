@@ -1486,3 +1486,7 @@ body.skin-mobills{--bg:#f4f5fa;--bg2:#f4f5fa;--card:#ffffff;--card2:#f5f6fb;--li
   .bklist{grid-template-columns:repeat(3,minmax(0,1fr))}
   #modal .sheet{max-width:640px}
 }
+.tabchart{margin-top:14px}
+.tabchart svg{max-width:100%}
+.tabchart .catlist .it{font-size:13px;padding:7px 2px}
+.tabchart .lnk{color:var(--accent);font-size:13px;font-weight:600;background:none;border:0;padding:4px 0;cursor:pointer}

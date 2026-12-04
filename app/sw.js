@@ -1,6 +1,6 @@
 /* Cache offline do HANKX Finanças */
-const CACHE = 'hankx-fin-v80';
-const FILES = ['./', 'index.html', 'styles.css?v=79', 'app.js?v=79', 'manifest.json', 'icons/icon-192.png?v=4', 'icons/apple-touch-icon.png?v=4', 'icons/logo.png?v=4', 'banks.js?v=1', 'vendor/xlsx.full.min.js', 'config.js?v=4', 'vendor/supabase.js?v=2.119.2'];
+const CACHE = 'hankx-fin-v81';
+const FILES = ['./', 'index.html', 'styles.css?v=80', 'app.js?v=80', 'manifest.json', 'icons/icon-192.png?v=4', 'icons/apple-touch-icon.png?v=4', 'icons/logo.png?v=4', 'banks.js?v=1', 'vendor/xlsx.full.min.js', 'config.js?v=4', 'vendor/supabase.js?v=2.119.2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -292,6 +292,7 @@ function scrInicio() {
   ${trialBanner()}
   ${CL.err ? `<div class="alert" data-act="go" data-sub="sync"><div class="h">${I('info')} Nuvem</div><span class="small">${esc(CL.err)}</span></div>` : ''}
   ${soon.length ? `<div class="alert"><div class="h">${I('bell')} Vencimentos próximos</div>${soon.slice(0, 6).map(t => `<div class="it" data-act="edit-tx" data-id="${t.id}"><span>${esc(t.desc || cat(t.categoryId)?.name || '')} <small class="${t.date < T0 ? 'red' : 'muted'}">&nbsp;${t.date < T0 ? 'atrasada ' : ''}${fmtD(t.date).slice(0, 5)}</small></span><b class="red">${brl(t.amount)}</b></div>`).join('')}${soon.length > 6 ? `<small class="muted">+ ${soon.length - 6} outros</small>` : ''}</div>` : ''}
+  ${tabCharts()}
   </div><div class="col">
   <div class="between"><h2>Próximos</h2><button class="ib" data-act="cycle-home">${I('filter')}${V.homeType !== 'todos' ? `<small class="accent">${V.homeType}</small>` : ''}</button></div>
   ${shown.length ? sortTx(shown, 'data').map(t => txRow(t, { when: true, signed: true })).join('') : '<div class="empty">Nenhum lançamento neste período.</div>'}
@@ -1217,10 +1218,21 @@ function scrSync() {
 }
 
 
+/* ======================= Tablet em pé: gráficos na coluna da esquerda ======================= */
+var TAB_MQ = matchMedia('(min-width:560px) and (max-width:899px) and (min-height:560px)');
+function tabCharts() {
+  if (!TAB_MQ.matches) return '';
+  const { arr, tot } = catAgg('despesa', V.mode);
+  const D = monthsData(T0.slice(0, 7), 6);
+  return `<div class="card tabchart"><div class="between"><b>Despesas por categoria</b><span class="muted small">${brl(tot)}</span></div>
+    ${arr.length ? `${donut(arr, tot)}<div class="catlist">${arr.slice(0, 5).map((x, i) => `<div class="it"><span class="dot" style="background:${PALETTE[i % PALETTE.length]}"></span><span class="nm">${cat(x.id)?.icon || ''} ${esc(cat(x.id)?.name || 'Outros')}</span><b>${brl(x.total)}</b></div>`).join('')}</div>` : '<div class="empty">Nenhuma despesa neste período.</div>'}</div>
+  <div class="card tabchart"><div class="between"><b>Balanço mensal</b><button class="lnk" data-act="tab" data-v="graficos">Ver gráficos</button></div>${projChart(D, 360, 250, 'tabsel')}</div>`;
+}
 /* ======================= Versão notebook (painel financeiro) ======================= */
 const DESK_MQ = matchMedia('(min-width: 900px)');
 const isDesk = () => DESK_MQ.matches;
 DESK_MQ.addEventListener?.('change', () => { applyTheme(); if (isLogged()) render(false); });
+TAB_MQ.addEventListener?.('change', () => { if (isLogged()) render(false); });
 const TITLES = { inicio: ['Visão geral', 'Resumo financeiro do período'], calendario: ['Calendário', 'Saldo e movimentação dia a dia'], transacoes: ['Lançamentos', 'Todas as receitas e despesas'], graficos: ['Análises', 'Projeção, categorias e ranking'], ajustes: ['Ajustes', 'Aparência, cadastros, relatórios e dados'],
   perfil: ['Meu Perfil', 'Ajustes'], contas: ['Contas e cartões', 'Ajustes'], categorias: ['Categorias', 'Ajustes'], dividas: ['Dívidas', 'Ajustes'], emprestimos: ['Empréstimos', 'Ferramentas'], orientacao: ['Orientação', 'Ferramentas'], sync: ['Minha conta e nuvem', 'Dados'], admin: ['Painel do administrador', 'Administrador'] };
 function deskTop() {
