@@ -873,11 +873,10 @@ function paywall(reason = '') {
     ${reason ? `<p class="pw-r">${I('lock')} <span><b>${esc(reason)}</b> faz parte do Premium.</span></p>` : ''}
     <ul class="pw-l">${perks.map(x => `<li>${I('check')}<span>${x}</span></li>`).join('')}</ul>
     ${paid ? `<p class="muted small">${isLifetime() || CL.profile.plan === 'cortesia' ? 'Seu acesso Premium já está garantido. Obrigado!' : CL.profile.provider === 'googleplay' ? 'Para cancelar ou mudar o plano: Play Store → Pagamentos e assinaturas → Assinaturas.' : 'Para cancelar: Mercado Pago → Assinaturas. O Premium continua até o fim do período pago.'}</p>`
-      : `<div class="pw-plans three"><button type="button" class="pw-p" data-plan="mensal"><b>Mensal</b><strong>R$ 9,90<small>/mês</small></strong><small>cancele quando quiser</small></button>
-      <button type="button" class="pw-p on" data-plan="anual"><span class="pw-tag">mais vantajoso</span><b>Anual</b><strong>R$ 89,90<small>/ano</small></strong><small>R$ 7,49 por mês</small></button>
-      <button type="button" class="pw-p" data-plan="vitalicio"><span class="pw-tag gold">pague 1 vez</span><b>Vitalício</b><strong>R$ 199,90</strong><small>acesso para sempre</small></button></div>
+      : `<div class="pw-plans"><button type="button" class="pw-p" data-plan="mensal"><b>Mensal</b><strong>R$ 9,90<small>/mês</small></strong><small>cancele quando quiser</small></button>
+      <button type="button" class="pw-p on" data-plan="anual"><span class="pw-tag">mais vantajoso</span><b>Anual</b><strong>R$ 89,90<small>/ano</small></strong><small>R$ 7,49 por mês</small></button></div>
       <button class="btn primary" id="pwgo">Assinar Premium</button>
-      <p class="muted small" style="text-align:center;margin:10px 0 0">${IS_TWA ? 'Pagamento seguro pelo Google Play. Mensal e anual renovam automaticamente; cancele quando quiser na Play Store. Vitalício é pagamento único.' : 'Pagamento seguro por Pix ou cartão via Mercado Pago. Mensal e anual renovam automaticamente; cancele quando quiser. Vitalício é pagamento único.'}</p>`}
+      <p class="muted small" style="text-align:center;margin:10px 0 0">${IS_TWA ? 'Pagamento seguro pelo Google Play. Mensal e anual renovam automaticamente; cancele quando quiser na Play Store.' : 'Pagamento seguro por Pix ou cartão via Mercado Pago. Mensal e anual renovam automaticamente; cancele quando quiser.'}</p>`}
   </div>`);
   let plan = 'anual';
   $$('.pw-p').forEach(b => b.addEventListener('click', () => { plan = b.dataset.plan; $$('.pw-p').forEach(x => x.classList.toggle('on', x === b)); }));

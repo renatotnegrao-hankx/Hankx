@@ -147,6 +147,7 @@ section{padding:96px 0}
 
 /* preços */
 .plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px;text-align:left;align-items:stretch}
+.plans.three{grid-template-columns:repeat(3,1fr);max-width:1040px;margin-left:auto;margin-right:auto}
 .plan{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 22px;display:flex;flex-direction:column}
 .plan h3{margin-bottom:6px}
 .price{font-size:32px;font-weight:800;letter-spacing:-.03em}
@@ -210,7 +211,7 @@ footer .legal{width:100%;border-top:1px solid var(--line);padding-top:20px;margi
   .phones{min-height:0}
   .phones .phone{width:210px}
   .float.f1{left:-4px;top:40px}.float.f2{right:-4px;bottom:20px}
-  .feats,.plans{grid-template-columns:repeat(2,1fr)}
+  .feats,.plans,.plans.three{grid-template-columns:repeat(2,1fr)}
   .gallery{grid-template-columns:repeat(2,1fr)}
   .mosaic{grid-template-columns:repeat(2,1fr);grid-auto-rows:200px}
   .stats{grid-template-columns:repeat(2,1fr)}
@@ -226,7 +227,7 @@ footer .legal{width:100%;border-top:1px solid var(--line);padding-top:20px;margi
   .phones .phone img{border-radius:23px}
   .phones .p2{margin-left:-44px;margin-top:50px}
   .float{display:none}
-  .feats,.plans,.steps{grid-template-columns:1fr}
+  .feats,.plans,.plans.three,.steps{grid-template-columns:1fr}
   .gallery{gap:18px}
   .gallery .phone{border-radius:26px;padding:6px}.gallery .phone img{border-radius:21px}
   .mosaic{grid-auto-rows:150px;gap:10px}
