@@ -25,8 +25,20 @@ jobs:
           cp android/app/build/outputs/apk/release/*.apk dist/hankx-unsigned.apk
           cp android/app/build/outputs/bundle/release/*.aab dist/hankx-unsigned.aab
           ls -la dist
-      - name: Publicar como release (sem assinatura)
+      - name: Assinar o AAB para a Google Play (se a chave estiver nos Secrets)
+        env:
+          KS_B64: ${{ secrets.HANKX_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.HANKX_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then echo "Secrets da chave ausentes: AAB fica sem assinatura."; exit 0; fi
+          echo "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          VN=$(grep -oP "versionName '\K[^']+" android/app/build.gradle)
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/upload.jks" -storepass:env KS_PASS -keypass:env KS_PASS -signedjar "dist/Hankx-$VN-assinado.aab" dist/hankx-unsigned.aab hankx
+          jarsigner -verify dist/Hankx-$VN-assinado.aab | tail -1
+          keytool -printcert -jarfile dist/Hankx-$VN-assinado.aab | grep SHA256
+          rm -f "$RUNNER_TEMP/upload.jks"
+      - name: Publicar como release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete android-build -y --cleanup-tag || true
-          gh release create android-build dist/* --prerelease --title "Android build ${{ github.run_number }}" --notes "APK/AAB sem assinatura, gerados automaticamente."
+          gh release create android-build dist/* --prerelease --title "Android build ${{ github.run_number }}" --notes "APK/AAB gerados automaticamente (o arquivo -assinado.aab vai para a Google Play)."
