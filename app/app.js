@@ -813,7 +813,7 @@ const CFG = window.HANKX_CONFIG || {};
 const CLOUD_ON = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
 const sb = CLOUD_ON ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
 const CL = { session: null, profile: null, busy: false, err: '', timer: null, ready: false, last: 0, dirty: false, recovery: false };
-// origem do app Android: ?src=apk (baixado do site, paga pelo Mercado Pago) ou ?src=play (Google Play, paga pela Play)
+// origem do app Android: ?src=apk (baixado do site) ou ?src=play (Google Play). A assinatura é cobrada só pela Google Play.
 const APP_SRC = (() => { try { const m = location.search.match(/[?&]src=(apk|play)\b/); if (m) localStorage.setItem('hankx-src', m[1]); return localStorage.getItem('hankx-src') || ''; } catch (e) { return ''; } })();
 const IS_TWA = (() => {
   const q = location.search;
@@ -872,27 +872,24 @@ function paywall(reason = '') {
     <div class="pw-h"><img src="icons/logo.png?v=4" alt=""><div><b>Hankx Premium</b><small>${paid ? premiumLabel() : d ? `Seu teste grátis termina em ${d} dia${d > 1 ? 's' : ''}` : 'Seu teste grátis terminou'}</small></div></div>
     ${reason ? `<p class="pw-r">${I('lock')} <span><b>${esc(reason)}</b> faz parte do Premium.</span></p>` : ''}
     <ul class="pw-l">${perks.map(x => `<li>${I('check')}<span>${x}</span></li>`).join('')}</ul>
-    ${paid ? `<p class="muted small">${isLifetime() || CL.profile.plan === 'cortesia' ? 'Seu acesso Premium já está garantido. Obrigado!' : CL.profile.provider === 'googleplay' ? 'Para cancelar ou mudar o plano: Play Store → Pagamentos e assinaturas → Assinaturas.' : 'Para cancelar: Mercado Pago → Assinaturas. O Premium continua até o fim do período pago.'}</p>`
+    ${paid ? `<p class="muted small">${isLifetime() || CL.profile.plan === 'cortesia' ? 'Seu acesso Premium já está garantido. Obrigado!' : 'Para cancelar ou mudar o plano: Play Store → Pagamentos e assinaturas → Assinaturas. O Premium continua até o fim do período pago.'}</p>`
       : `<div class="pw-plans"><button type="button" class="pw-p" data-plan="mensal"><b>Mensal</b><strong>R$ 9,90<small>/mês</small></strong><small>cancele quando quiser</small></button>
       <button type="button" class="pw-p on" data-plan="anual"><span class="pw-tag">mais vantajoso</span><b>Anual</b><strong>R$ 89,90<small>/ano</small></strong><small>R$ 7,49 por mês</small></button></div>
-      <button class="btn primary" id="pwgo">Assinar Premium</button>
-      <p class="muted small" style="text-align:center;margin:10px 0 0">${IS_TWA ? 'Pagamento seguro pelo Google Play. Mensal e anual renovam automaticamente; cancele quando quiser na Play Store.' : 'Pagamento seguro por Pix ou cartão via Mercado Pago. Mensal e anual renovam automaticamente; cancele quando quiser.'}</p>`}
+      <button class="btn primary" id="pwgo">${IS_TWA ? 'Assinar Premium' : 'Assinar pelo Google Play'}</button>
+      <p class="muted small" style="text-align:center;margin:10px 0 0">${IS_TWA ? 'Pagamento seguro pelo Google Play. Mensal e anual renovam automaticamente; cancele quando quiser na Play Store.' : 'A assinatura é feita pelo app Hankx na Google Play e libera o Premium nesta conta em todos os aparelhos, inclusive no computador. Mensal e anual renovam automaticamente; cancele quando quiser na Play Store.'}</p>`}
   </div>`);
   let plan = 'anual';
   $$('.pw-p').forEach(b => b.addEventListener('click', () => { plan = b.dataset.plan; $$('.pw-p').forEach(x => x.classList.toggle('on', x === b)); }));
   $('#pwgo')?.addEventListener('click', () => subscribe(plan));
 }
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=' + (CFG.playPackage || 'br.com.hankx.financas');
 async function subscribe(plan) {
   if (!CLOUD_ON) return toast('A assinatura fica disponível depois que a nuvem for configurada.');
+  // a cobrança é feita somente pela Google Play: fora do app Android, leva para a Play Store
+  if (!IS_TWA) { window.open(PLAY_STORE_URL, '_blank', 'noopener'); return; }
   const btn = $('#pwgo'); btn.disabled = true; btn.textContent = 'Abrindo pagamento…';
   const reset = () => { btn.disabled = false; btn.textContent = 'Assinar Premium'; };
-  try {
-    // no app da Google Play nunca abre o Mercado Pago
-    if (IS_TWA) { await playBuy(plan); return; }
-    const { data, error } = await sb.functions.invoke('mp-subscribe', { body: { plan } });
-    if (error || !data?.url) throw new Error(data?.error || 'Não foi possível abrir o pagamento agora. Tente de novo.');
-    location.href = data.url;
-  } catch (e) { if (e.name !== 'AbortError') toast(e.message); reset(); }
+  try { await playBuy(plan); } catch (e) { if (e.name !== 'AbortError') toast(e.message); reset(); }
 }
 async function playBuy(plan) {
   const PLAY = 'https://play.google.com/billing';
@@ -927,7 +924,7 @@ async function waitPayment() {
     await cloudLoadProfile();
     if (isPaid()) { applyTheme(); render(); return toast('Premium ativado! Obrigado 🎉'); }
   }
-  toast('Pagamento recebido. O Premium é liberado assim que o Mercado Pago confirmar.');
+  toast('Pagamento recebido. O Premium é liberado assim que a Google Play confirmar.');
 }
 async function cloudLoadProfile() {
   try { const r = await sb.rpc('is_admin'); CL.admin = r.data === true; } catch (e) { CL.admin = false; }

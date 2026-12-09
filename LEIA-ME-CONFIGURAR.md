@@ -12,7 +12,9 @@ O banco (Supabase) já está ligado. Para ativar planos, painel do administrador
 4. Saia e entre de novo no app com esse e-mail: em **Ajustes** aparece **Painel do administrador**.
    Para os demais usuários essa opção não aparece, e o banco recusa qualquer pedido de quem não está na tabela `admins`.
 
-## 2. Receber pelo site — Mercado Pago (20 min)
+> **Desde dez/2026 as assinaturas são cobradas SOMENTE pela Google Play.** O site e o app web levam o usuário para a Play Store; o Mercado Pago foi desligado (webhook desativado). A seção 2 fica só como histórico.
+
+## 2. (DESATIVADO) Receber pelo site — Mercado Pago
 1. **mercadopago.com.br/developers/panel** → *Criar aplicação* (`HANKX Finanças`, Pagamentos online / Assinaturas).
 2. Copie o **Access Token de produção** (`APP_USR-…`). É **secreto**: não envie por chat.
 3. Supabase → **Edge Functions** → *Deploy a new function* → *Via Editor*:
