@@ -1,12 +1,14 @@
-/* Hankx — site (tema claro, clean) */
+@font-face{font-family:"Nunito";font-style:normal;font-weight:200 1000;font-display:swap;src:url(app/fonts/nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:200 1000;font-display:swap;src:url(app/fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+/* abills — site (tema claro, clean) */
 :root{
   --bg:#ffffff;--bg2:#f5f8fc;--bg3:#eef4fb;--line:#e4eaf2;
-  --tx:#0f1b2d;--tx2:#4a5a70;--tx3:#7a889c;
-  --pri:#1688e0;--pri2:#0f6fc0;--pri-soft:#e6f2fd;
+  --tx:#0d1640;--tx2:#46527a;--tx3:#7581a3;
+  --pri:#0a5cf0;--pri2:#0a3fd1;--pri-soft:#e7efff;--acc:#ff7a00;--acc2:#f25c05;
   --ok:#11a374;--ok-soft:#e5f7f0;--warn:#e8a317;--gold:#b7791f;
   --r:18px;--sh:0 1px 2px rgba(15,27,45,.04),0 8px 24px rgba(15,27,45,.06);
   --sh2:0 2px 6px rgba(15,27,45,.05),0 24px 60px rgba(15,27,45,.10);
-  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -28,7 +30,7 @@ section{padding:96px 0}
 /* botões */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;color:var(--tx);border:1px solid var(--line);background:#fff;transition:.18s;white-space:nowrap;cursor:pointer}
 .btn:hover{border-color:#cdd8e6;transform:translateY(-1px)}
-.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 6px 18px rgba(22,136,224,.28)}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 6px 18px rgba(10,92,240,.28)}
 .btn.primary:hover{background:var(--pri2)}
 .btn.ghost{border-color:transparent;background:transparent}
 .btn.big{padding:15px 26px;font-size:16px;border-radius:14px}
@@ -59,7 +61,7 @@ section{padding:96px 0}
 .trust li::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--ok-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='%2311a374' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
 
 /* aparelhos — imagem sempre na proporção original */
-.phone{position:relative;width:100%;aspect-ratio:585/1266;border-radius:38px;padding:9px;background:#0f1b2d;box-shadow:var(--sh2)}
+.phone{position:relative;width:100%;aspect-ratio:585/1266;border-radius:38px;padding:9px;background:#0b1f6e;box-shadow:var(--sh2)}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:30px;background:#f3f7fb}
 .phones{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:0;min-height:560px}
 .phones .phone{width:250px;flex:none}
@@ -71,7 +73,7 @@ section{padding:96px 0}
 .float.f1{left:0;top:90px}
 .float.f2{right:0;bottom:60px}
 .float.f2 .ic{background:var(--pri-soft);color:var(--pri)}
-.laptop{max-width:980px;margin:56px auto 0;padding:12px 12px 0;background:#0f1b2d;border-radius:20px 20px 0 0;box-shadow:var(--sh2);position:relative}
+.laptop{max-width:980px;margin:56px auto 0;padding:12px 12px 0;background:#0b1f6e;border-radius:20px 20px 0 0;box-shadow:var(--sh2);position:relative}
 .laptop img{width:100%;height:auto;aspect-ratio:1440/900;border-radius:10px 10px 0 0}
 .laptop::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-16px;height:16px;background:linear-gradient(#d9e1ec,#c3cedc);border-radius:0 0 18px 18px}
 
@@ -285,3 +287,10 @@ footer .legal{width:100%;border-top:1px solid var(--line);padding-top:20px;margi
 .apksteps b{color:var(--tx)}
 a.gplay{text-decoration:none}
 @media (max-width:640px){ .apkbox{grid-template-columns:1fr} .apkbox .btn{width:100%} }
+
+/* ===== identidade abills ===== */
+.brand .wmark{height:34px;width:auto}
+.foot .brand .wmark{height:40px}
+.btn.cta{background:linear-gradient(160deg,#ffb300,var(--acc) 55%,var(--acc2));border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(255,122,0,.32)}
+.btn.cta:hover{filter:brightness(1.05)}
+.eyebrow{color:var(--acc2)}
