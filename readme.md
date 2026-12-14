@@ -1,4 +1,4 @@
-# HANKX Finanças
+# abills — Finanças Pessoais (antigo Hankx)
 
 - `index.html` — site de vendas do app (hankx.com.br)
 - `app/` — o aplicativo (PWA)
