@@ -1492,7 +1492,7 @@ body.skin-mobills{--bg:#f4f5fa;--bg2:#f4f5fa;--card:#ffffff;--card2:#f5f6fb;--li
 .tabchart .lnk{color:var(--accent);font-size:13px;font-weight:600;background:none;border:0;padding:4px 0;cursor:pointer}
 
 /* =====================================================================
-   IDENTIDADE abills — cores do logo, fonte arredondada e telas compactas
+   IDENTIDADE Hankx — cores do logo, fonte arredondada e telas compactas
    ===================================================================== */
 @font-face{font-family:"Nunito";font-style:normal;font-weight:200 1000;font-display:swap;
   src:url(fonts/nunito-latin-wght-normal.woff2) format("woff2");
@@ -1504,7 +1504,7 @@ body.skin-mobills{--bg:#f4f5fa;--bg2:#f4f5fa;--card:#ffffff;--card2:#f5f6fb;--li
   --font:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 body{font-family:var(--font)}
 
-/* tema Padrão (escuro) nas cores do abills */
+/* tema Padrão (escuro) nas cores do Hankx */
 body.skin-padrao{
   --bg:#0a1230;--bg2:#070d24;--card:#111c44;--card2:#17255a;--line:#22336f;--text:#eef3ff;--muted:#9aa8cf;
   --accent:#3d8bff;--accent-soft:rgba(61,139,255,.16);--orange:#ff9a2e;--blue:#3d8bff;
@@ -1523,9 +1523,9 @@ body.skin-padrao .fab{background:linear-gradient(160deg,var(--ab-gold) 0%,var(--
 body.skin-padrao .alert .h{color:var(--orange)}
 /* logo por extenso: azul no claro, branco no escuro */
 .wmark{display:block;height:auto}
-body:not(.light) .wmark{content:url(icons/wordmark-branco.png?v=2)}
+body:not(.light) .wmark{content:url(icons/wordmark-branco.png?v=3)}
 .tabbar .brand .wmark{width:96px;margin:2px 4px 0}
-body.skin-office.desk .tabbar .wmark{content:url(icons/wordmark-branco.png?v=2)}
+body.skin-office.desk .tabbar .wmark{content:url(icons/wordmark-branco.png?v=3)}
 
 /* ---------- telas compactas (todos os temas) ---------- */
 h1{font-size:24px;margin:6px 0 10px}
@@ -1647,8 +1647,8 @@ body.desk.skin-papel .dtop{background:color-mix(in srgb,var(--bg) 92%,transparen
 body.desk.skin-papel .dtitle{color:var(--text);font-weight:800}
 body.desk.skin-papel .tabbar{background:var(--card)!important;border-right:1px solid var(--line)!important;box-shadow:none}
 body.desk.skin-papel .tabbar button:hover{background:var(--accent-soft)}
-body.desk.skin-papel.light .tabbar .wmark{content:url(icons/wordmark.png?v=2)}
-body.desk.skin-papel:not(.light) .tabbar .wmark{content:url(icons/wordmark-branco.png?v=2)}
+body.desk.skin-papel.light .tabbar .wmark{content:url(icons/wordmark.png?v=3)}
+body.desk.skin-papel:not(.light) .tabbar .wmark{content:url(icons/wordmark-branco.png?v=3)}
 body.desk.skin-papel .dtable thead th{background:var(--card2)!important;color:var(--muted);border-bottom:1px solid var(--line)}
 body.desk.skin-papel .dtable tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--card2) 55%,transparent)}
 body.desk.skin-papel .dtable tbody tr:hover td{background:var(--accent-soft)}
