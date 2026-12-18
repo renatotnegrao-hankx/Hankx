@@ -306,12 +306,16 @@ function scrCalendario() {
   const month = txIn(`${V.ym}-01`, `${V.ym}-${pad(n)}`, { type: ty });
   const byDay = {};
   for (const t of month) (byDay[t.date] ||= []).push(t);
-  let bal = (() => { const P = t => stOk(t) && (ty === 'todos' || t.type === ty); let s = initialSum(P); for (const t of LIVE()) if (accOk(t) && t.date < `${V.ym}-01` && P(t)) s += sign(t); return s; })();
+  // Saldo do calendário: mesma regra das outras telas (todos os lançamentos), sem depender dos filtros de tipo/status.
+  const fullByDay = {};
+  for (const t of LIVE()) if (accOk(t) && t.date >= `${V.ym}-01` && t.date <= `${V.ym}-${pad(n)}`) (fullByDay[t.date] ||= []).push(t);
+  let bal = balanceAt(addDays(`${V.ym}-01`, -1));
   let cells = '';
   for (let i = 0; i < first; i++) cells += '<div class="d"></div>';
   for (let d = 1; d <= n; d++) {
     const key = `${V.ym}-${pad(d)}`, L = byDay[key] || [];
-    const inc = sumType(L, 'receita'), out = sumType(L, 'despesa'); bal += inc - out;
+    const inc = sumType(L, 'receita'), out = sumType(L, 'despesa');
+    const F = fullByDay[key] || []; bal = r2(bal + sumType(F, 'receita') - sumType(F, 'despesa'));
     let lines = '';
     if (V.calView === 'saldo') {
       if (key >= T0) lines += `<div class="${bal >= 0 ? 'green' : 'red'}">${shortN(bal)}</div>`; // saldo de hoje em diante
@@ -1478,7 +1482,8 @@ function saldoModal(a) {
     e.preventDefault();
     const v = r2(parseMoney(inp.value));
     if (!Number.isFinite(v)) return toast('Digite um valor válido');
-    if (v !== accBalance(a)) { a.balance = v; a.balanceDate = T0; a.balanceIncl = LIVE().filter(t => t.accountId === a.id && t.date === T0).map(t => t.id); save(); }
+    // Só o que de hoje já foi pago está dentro do saldo do banco; o que ainda está pendente hoje ainda vai sair/entrar.
+    if (v !== accBalance(a)) { a.balance = v; a.balanceDate = T0; a.balanceIncl = LIVE().filter(t => t.accountId === a.id && t.date === T0 && t.paid).map(t => t.id); save(); }
     closeModal(); render(); toast('Saldo atualizado: ' + brl(v));
   });
 }
