@@ -155,8 +155,8 @@ function range(mode = V.mode) {
   return ['0000-01-01', '9999-12-31'];
 }
 const accOk = t => V.acc === 'all' || t.accountId === V.acc;
-const overdue = t => !t.paid && !t.canceled && t.date < T0; // pendente vencido
-const stOk = (t, st = V.status) => st === 'todos' || st === 'cancelados' || (st === 'pendentes' ? overdue(t) : t.paid);
+const overdue = () => false; // função de pendente/realizado removida: tudo que está lançado conta
+const stOk = () => true;
 function txIn(a, b, o = {}) {
   const st = o.status ?? V.status, ty = o.type ?? 'todos';
   if (st === 'cancelados') return S.transactions.filter(t => t.canceled && accOk(t) && t.date >= a && t.date <= b && (ty === 'todos' || t.type === ty));
@@ -168,25 +168,25 @@ const ALL = () => true;
 function accBase(a, pred = ALL) {
   if (!a.balanceDate) return +a.initial || 0; // contas antigas: saldo inicial
   let s = +a.balance || 0;
-  const inc = a.balanceIncl ? new Set(a.balanceIncl) : null;
-  for (const t of LIVE()) if (t.accountId === a.id && pred(t) && (t.date < a.balanceDate || (t.date === a.balanceDate && (!inc || inc.has(t.id))))) s -= sign(t);
+  // o saldo informado vale para o início do dia informado: tudo lançado a partir desse dia entra na conta
+  for (const t of LIVE()) if (t.accountId === a.id && pred(t) && t.date < a.balanceDate) s -= sign(t);
   return s;
 }
 function initialSum(pred = ALL) {
   return S.accounts.filter(a => V.acc === 'all' ? a.kind !== 'cartao' : a.id === V.acc).reduce((s, a) => s + accBase(a, pred), 0);
 }
-function balanceAt(date, paidOnly = false) {
-  let s = initialSum(paidOnly ? t => t.paid : ALL);
-  for (const t of LIVE()) if (accOk(t) && t.date <= date && (!paidOnly || t.paid)) s += sign(t);
+function balanceAt(date) {
+  let s = initialSum(ALL);
+  for (const t of LIVE()) if (accOk(t) && t.date <= date) s += sign(t);
   return r2(s);
 }
 // Regra única em todas as telas: saldo do dia = saldo informado + entradas − saídas com data até o dia.
 // Saldo da conta (hoje) = esse mesmo cálculo na data de hoje.
 function saldoAtual() { return balanceAt(T0); }
 // Projeção: só de hoje em diante. Antes de hoje não há saldo projetado (null = "—").
-const saldoProj = (date, paidOnly = false) => date < T0 ? null : balanceAt(date, paidOnly);
+const saldoProj = date => date < T0 ? null : balanceAt(date);
 // Saldo acumulado do painel: período com hoje → hoje; futuro → fim do período; passado → saldo de hoje
-const acumAte = (b, paidOnly = false) => balanceAt(b > T0 && !(V.mode !== 'todos' && rangeHasToday()) ? b : T0, paidOnly);
+const acumAte = b => balanceAt(b > T0 && !(V.mode !== 'todos' && rangeHasToday()) ? b : T0);
 function rangeHasToday() { const [a, b] = range(V.mode); return a <= T0 && T0 <= b; }
 function accBalance(a) {
   let s = accBase(a);
@@ -231,13 +231,13 @@ function txRow(t, o = {}) {
   const name = t.desc || c?.name || (t.type === 'receita' ? 'Receita' : 'Despesa');
   const parc = t.total > 1 ? ` <small class="muted">${t.idx}/${t.total}</small>` : '';
   const rep = t.lote ? ' ' + I('repeat') : '';
-  const late = !t.paid && !t.canceled && t.date < T0 && t.type === 'despesa';
-  return `<div class="tx ${t.type} ${t.paid ? 'paid' : ''} ${t.canceled ? 'canceled' : ''}" data-act="edit-tx" data-id="${t.id}">
+  const late = false;
+  return `<div class="tx ${t.type} ${t.canceled ? 'canceled' : ''}" data-act="edit-tx" data-id="${t.id}">
     ${o.when ? `<div class="when">${fmtDS(t.date)}${late ? ' · <span class="red">atrasada</span>' : ''}</div>` : ''}
     <div class="txm"><div class="ticon">${c ? c.icon : I(t.type === 'receita' ? 'cash' : 'card')}</div>
     <div class="tinfo"><div class="tname">${esc(name)}${parc}${rep}</div><div class="tsub">${t.canceled ? '<b class="red">CANCELADO</b> · ' : ''}${esc(a?.name || 'Sem conta')}${c && t.desc && t.desc !== c.name ? ' · ' + esc(c.name) : ''}${o.date ? ' · ' + fmtD(t.date) : ''}</div></div>
     <div class="tval">${o.signed ? (t.type === 'despesa' ? '-' : '+') : ''}${brl(t.amount)}</div>
-    ${t.canceled ? `<button class="chk" data-act="uncancel-tx" data-id="${t.id}" aria-label="Reativar" title="Reativar">${I('repeat')}</button>` : `<button class="chk" data-act="toggle-paid" data-id="${t.id}" aria-label="Marcar como pago">${I(t.paid ? 'check' : 'circle')}</button>`}
+    ${t.canceled ? `<button class="chk" data-act="uncancel-tx" data-id="${t.id}" aria-label="Reativar" title="Reativar">${I('repeat')}</button>` : ''}
     <button class="ib" data-act="del-tx" data-id="${t.id}" aria-label="Excluir">${I('trash')}</button></div></div>`;
 }
 function txGrouped(list, opts = {}) {
@@ -259,12 +259,12 @@ function scrInicio() {
   const [a, b] = range();
   const list = txIn(a, b);
   const rec = sumType(list, 'receita'), desp = sumType(list, 'despesa'), per = r2(rec - desp);
-  const acum = acumAte(V.mode === 'todos' && b > T0 ? '9999-12-31' : b, V.status === 'realizados');
+  const acum = acumAte(V.mode === 'todos' && b > T0 ? '9999-12-31' : b);
   const conta = saldoAtual(), dia = balanceAt(T0);
   const pct = rec > 0 ? Math.max(0, Math.min(1, per / rec)) : 0;
   const C = 2 * Math.PI * 50;
   const p = S.profile, nm = (p.name || 'você').toUpperCase();
-  const soon = LIVE().filter(t => accOk(t) && !t.paid && t.type === 'despesa' && t.date <= addDays(T0, 7) && t.date >= addDays(T0, -60)).sort((x, y) => x.date.localeCompare(y.date));
+  const soon = [];
   const shown = list.filter(t => V.homeType === 'todos' || t.type === V.homeType);
   return `
   <div class="hello"><svg class="deco" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 80 Q120 70 200 45 T400 5" stroke="var(--green)" fill="none" stroke-width="1.5"/>${[150, 170, 190, 210, 230, 250, 270].map((x, i) => `<rect x="${x}" y="${30 + (i * 13) % 25}" width="7" height="${20 + (i * 17) % 22}" fill="var(--green)" opacity=".5"/>`).join('')}</svg>
@@ -273,7 +273,6 @@ function scrInicio() {
   ${accChips()}
   ${seg('mode', [['mensal', 'Mensal'], ['anual', 'Anual'], ['periodo', 'Período']], V.mode)}
   ${periodNav()}
-  ${pills('status', [['todos', 'Todos'], ['pendentes', 'Pendentes'], ['realizados', 'Realizados']], V.status, 'plain')}
   <div class="split"><div class="col">
   <div class="card">
     <div class="summary">
@@ -332,7 +331,6 @@ function scrCalendario() {
   ${accChips()}
   <div class="calbar">
     ${seg('type', [['todos', 'Todos'], ['receita', 'Receita'], ['despesa', 'Despesa']], V.type)}
-    ${seg('status', [['todos', 'Todos'], ['pendentes', 'Pend.'], ['realizados', 'Real.']], V.status)}
     ${seg('calView', [['fluxo', I('bars') + ' Fluxo'], ['saldo', I('trend') + ' Saldo']], V.calView)}
   </div>
   <div class="split cal-split"><div class="col">
@@ -357,7 +355,7 @@ function scrTransacoes() {
   ${seg('mode', [['mensal', 'Mensal'], ['anual', 'Anual'], ['todos', 'Todos'], ['periodo', 'Período']], V.mode)}
   ${periodNav()}
   ${accChips()}
-  ${pills('status', [['todos', 'Todos'], ['pendentes', 'Pendentes'], ['realizados', 'Realizados'], ['cancelados', 'Cancelados']], V.status, 'plain')}
+  ${pills('status', [['todos', 'Todos'], ['cancelados', 'Cancelados']], V.status, 'plain')}
   ${three(rec, desp, r2(rec - desp))}
   ${seg('type', [['todos', 'Todos'], ['receita', 'Receita', 'rec'], ['despesa', 'Despesa', 'desp']], V.type)}
   <div class="between" style="margin:14px 0 4px"><span class="muted">${list.length} transações</span>${sortBar()}</div>
@@ -539,9 +537,6 @@ function resumoMob() {
   <div class="card gcard"><div class="gt"><b>Quanto da renda está comprometida</b><small>despesas do mês ÷ receitas do mês</small></div>
     <div class="gauge">${gauge(pct, gcol)}<div class="gv"><b style="color:${gcol}">${rec > 0 ? Math.round(pct * 100) + '%' : '—'}</b><small>da renda</small></div></div>
     <p class="gmsg" style="border-color:${gcol}">${gmsg} ${rec > 0 ? (rec - desp >= 0 ? `Sobram <b class="green">${brl0(rec - desp)}</b>.` : `Faltam <b class="red">${brl0(desp - rec)}</b>.`) : ''}</p></div>
-  <div class="card gcard"><div class="gt"><b>Pago x pendente</b><small>o que já aconteceu e o que ainda vai acontecer</small></div>
-    <div class="pp"><div class="pp-h"><span>Receitas</span><b class="green">${brl0(rec)}</b></div>${splitBar([{ v: recP, c: 'var(--green)', l: 'Recebido' }, { v: r2(rec - recP), c: 'color-mix(in srgb,var(--green) 30%,transparent)', l: 'A receber' }])}</div>
-    <div class="pp"><div class="pp-h"><span>Despesas</span><b class="red">${brl0(desp)}</b></div>${splitBar([{ v: despP, c: 'var(--red)', l: 'Pago' }, { v: r2(desp - despP), c: 'color-mix(in srgb,var(--red) 30%,transparent)', l: 'A pagar' }])}</div></div>
   <div class="card gcard"><div class="gt"><b>Despesas fixas x variáveis</b><small>fixas = contas que se repetem ou parcelas</small></div>
     ${desp > 0 ? splitBar([{ v: fixas, c: 'var(--accent)', l: 'Fixas' }, { v: varia, c: 'var(--orange)', l: 'Variáveis' }]) + `<p class="gmsg small">${fixas / desp > 0.6 ? 'A maior parte dos gastos é fixa: para economizar, renegocie contratos e parcelas.' : 'Boa parte dos gastos é variável: dá para economizar ajustando o dia a dia.'}</p>` : '<div class="empty">Sem despesas no mês.</div>'}</div>
   <div class="card gcard"><div class="gt"><b>Gastos ao longo do mês</b><small>despesas somadas dia a dia, comparadas com a renda</small></div><svg viewBox="0 0 ${W} ${H}" width="100%" class="gline">${g}</svg></div>
@@ -652,7 +647,7 @@ function scrAjustes() {
   <div class="list">${li('go', 'user', 'Meu Perfil', '', '', 'data-sub="perfil"')}${CLOUD_ON ? li('premium', 'star', 'Hankx Premium', premiumLabel()) : ''}</div>
   ${isAdmin() ? `<div class="sect">ADMINISTRADOR</div><div class="list">${li('go', 'shield', 'Painel do administrador', 'Usuários, assinantes, receita e acessos de cortesia', '', 'data-sub="admin"')}</div>` : ''}
   <div class="sect">FERRAMENTAS</div>
-  <div class="list">${li('go', 'spark', 'Orientação', 'O que pagar primeiro', '', 'data-sub="orientacao"')}${li('go', 'calc', 'Empréstimos', 'Simular parcelas e gerar lançamentos', '', 'data-sub="emprestimos"')}</div>
+  <div class="list">${li('go', 'calc', 'Empréstimos', 'Simular parcelas e gerar lançamentos', '', 'data-sub="emprestimos"')}</div>
   <div class="sect">GESTÃO</div>
   <div class="list">${li('go', 'dollar', 'Contas', '', '', 'data-sub="contas"')}${li('go', 'shield', 'Categorias', '', '', 'data-sub="categorias"')}${li('go', 'card', 'Dívidas', '', '', 'data-sub="dividas"')}</div>
   </div><div class="col">
@@ -1259,7 +1254,7 @@ function deskToolbar(o = {}) {
   const st = o.status || [['todos', 'Todos'], ['pendentes', 'Pendentes'], ['realizados', 'Realizados']];
   return `<div class="toolbar">${o.search ? `<div class="dsearch">${I('search')}<input id="q" placeholder="Buscar descrição, categoria, nota…" value="${esc(V.q)}" data-inp="q"></div>` : ''}
   ${accs}<div class="dseg">${modes.map(([v, l]) => `<button class="${V.mode === v ? 'on' : ''}" data-act="set" data-k="mode" data-v="${v}">${l}</button>`).join('')}</div>${nav}
-  <span class="grow"></span><div class="dseg">${st.map(([v, l]) => `<button class="${V.status === v ? 'on' : ''}" data-act="set" data-k="status" data-v="${v}">${l}</button>`).join('')}</div>
+  <span class="grow"></span>
   ${o.type ? `<div class="dseg">${[['todos', 'Todos'], ['receita', 'Receitas'], ['despesa', 'Despesas']].map(([v, l]) => `<button class="${V.type === v ? 'on' : ''}" data-act="set" data-k="type" data-v="${v}">${l}</button>`).join('')}</div>` : ''}</div>`;
 }
 function kpi(label, val, cls = '', sub = '', ic = '') {
@@ -1275,27 +1270,25 @@ function txTable(list, o = {}) {
   if (!list.length) return '<div class="empty">Nenhum lançamento neste período.</div>';
   const arrow = k => V.sort === k ? ' ▾' : '';
   return `<div class="dtwrap"><table class="dtable"><thead><tr>
-  <th class="sortable" data-act="set" data-k="sort" data-v="data">Data${arrow('data')}</th><th>Descrição</th><th>Categoria</th>${o.compact ? '' : '<th>Conta</th>'}<th>Situação</th>
+  <th class="sortable" data-act="set" data-k="sort" data-v="data">Data${arrow('data')}</th><th>Descrição</th><th>Categoria</th>${o.compact ? '' : '<th>Conta</th>'}
   <th class="r sortable" data-act="set" data-k="sort" data-v="valor">Valor${arrow('valor')}</th><th class="acts"></th></tr></thead><tbody>
   ${list.map(t => { const c = cat(t.categoryId), a = acc(t.accountId);
-    return `<tr class="${t.type} ${t.canceled ? 'canceled' : ''} ${t.paid ? 'paid' : ''}" data-act="edit-tx" data-id="${t.id}">
+    return `<tr class="${t.type} ${t.canceled ? 'canceled' : ''}" data-act="edit-tx" data-id="${t.id}">
     <td class="nw">${fmtD(t.date)}</td>
     <td><div class="dname">${esc(t.desc || c?.name || '')}${t.total > 1 ? ` <small class="muted">${t.idx}/${t.total}</small>` : ''}${t.lote ? ' ' + I('repeat') : ''}</div>${t.note ? `<small class="muted">${esc(t.note)}</small>` : ''}</td>
     <td class="nw">${c ? `${c.icon} ${esc(c.name)}` : '<span class="muted">—</span>'}</td>${o.compact ? '' : `<td class="nw">${a?.logo ? `<img class="alogo" src="${logoUrl(a.logo)}" alt="" onerror="this.outerHTML='<span class=adot style=background:${a.color}></span>'">` : `<span class="adot" style="background:${a?.color || '#888'}"></span>`}${esc(a?.name || '—')}</td>`}
-    <td>${txStatus(t)}</td><td class="r nw val">${t.type === 'receita' ? '+' : '−'} ${brl(t.amount)}</td>
-    <td class="acts nw">${t.canceled ? `<button class="ib" title="Reativar" data-act="uncancel-tx" data-id="${t.id}">${I('repeat')}</button>` : `<button class="ib ${t.paid ? 'green' : ''}" title="${t.paid ? 'Marcar como pendente' : 'Marcar como pago'}" data-act="toggle-paid" data-id="${t.id}">${I(t.paid ? 'check' : 'circle')}</button>`}<button class="ib" title="Excluir" data-act="del-tx" data-id="${t.id}">${I('trash')}</button></td></tr>`; }).join('')}
+    <td class="r nw val">${t.type === 'receita' ? '+' : '−'} ${brl(t.amount)}</td>
+    <td class="acts nw">${t.canceled ? `<button class="ib" title="Reativar" data-act="uncancel-tx" data-id="${t.id}">${I('repeat')}</button>` : ''}<button class="ib" title="Excluir" data-act="del-tx" data-id="${t.id}">${I('trash')}</button></td></tr>`; }).join('')}
   </tbody></table></div>`;
 }
 function scrInicioDesk() {
   const [a, b] = range();
   const list = txIn(a, b);
   const rec = sumType(list, 'receita'), desp = sumType(list, 'despesa');
-  const acum = acumAte(b, V.status === 'realizados'), conta = saldoAtual();
+  const acum = acumAte(b), conta = saldoAtual();
   const recP = sumType(list.filter(t => t.paid), 'receita'), despP = sumType(list.filter(t => t.paid), 'despesa');
   const cards = S.accounts.filter(x => x.kind === 'cartao');
   const cardOpen = r2(LIVE().filter(t => cards.some(c => c.id === t.accountId) && !t.paid && t.type === 'despesa').reduce((s2, t) => s2 + +t.amount, 0));
-  const soon = LIVE().filter(t => accOk(t) && overdue(t) && t.type === 'despesa' && t.date >= addDays(T0, -365)).sort((x, y) => x.date.localeCompare(y.date));
-  const soonR = LIVE().filter(t => accOk(t) && overdue(t) && t.type === 'receita' && t.date >= addDays(T0, -365)).sort((x, y) => x.date.localeCompare(y.date));
   const { arr, tot } = catAgg('despesa', V.mode);
   const D = monthsData(T0.slice(0, 7), V.balN);
   const debtOpen = r2(S.debts.reduce((s2, d) => s2 + debtStats(d).rem, 0));
@@ -1307,9 +1300,9 @@ function scrInicioDesk() {
   return `
   ${V.mode !== 'mensal' || V.acc !== 'all' || V.status !== 'todos' ? deskToolbar() : `<div class="mfilters">${deskToolbar()}</div>`}
   <div class="mcards">
-    ${mcard('Saldo atual', brl(conta), 'bank', 'blue', 'Realizados + vencidos')}
-    ${mcard('Receitas', brl(rec), 'up', 'green', `Recebido ${brl(recP)}`)}
-    ${mcard('Despesas', brl(desp), 'down2', 'red', `Pago ${brl(despP)}`)}
+    ${mcard('Saldo atual', brl(conta), 'bank', 'blue', 'Tudo que está lançado')}
+    ${mcard('Receitas', brl(rec), 'up', 'green')}
+    ${mcard('Despesas', brl(desp), 'down2', 'red')}
     ${mcard('Saldo previsto', brl(acum), 'trend', acum >= 0 ? 'purple' : 'red', 'No fim de ' + (V.mode === 'mensal' ? MESES[+V.ym.slice(5) - 1].toLowerCase() : 'período'))}
   </div>
   <div class="mgrid">
@@ -1328,8 +1321,6 @@ function scrInicioDesk() {
       ${trialBanner()}
       ${CL.err ? `<div class="mbanner" data-act="go" data-sub="sync">${I('info')}<span><b>${esc(CL.err)}</b></span>${I('right')}</div>` : ''}
       <div class="mbox"><div class="mh"><b>Balanço mensal</b><button class="lnk" data-act="tab" data-v="graficos">Ver relatórios</button></div>${bal}</div>
-      <div class="mbox"><div class="mh"><b>Contas a pagar <small class="muted">vencidas</small></b><span class="badge late">${soon.length}</span></div>${pend(soon, 'd')}</div>
-      <div class="mbox"><div class="mh"><b>Contas a receber <small class="muted">vencidas</small></b><span class="badge ok">${soonR.length}</span></div>${pend(soonR, 'r')}</div>
     </div>
   </div>
   <div class="mbox"><div class="mh"><b>Lançamentos do mês <span class="muted">(${shown.length})</span></b>
@@ -1445,7 +1436,7 @@ function applyTheme() {
   st.skin = skin0; st0[kS] = st.skin;
   const meta = $('meta[name=theme-color]'); if (meta) meta.content = getComputedStyle(b).getPropertyValue('--bg2').trim() || '#12161f';
 }
-const DX = [['orientacao', 'spark', 'Orientação'], ['emprestimos', 'calc', 'Empréstimos'], ['dividas', 'card', 'Dívidas'], ['contas', 'dollar', 'Contas'], ['categorias', 'shield', 'Categorias']]; // só no computador
+const DX = [['emprestimos', 'calc', 'Empréstimos'], ['dividas', 'card', 'Dívidas'], ['contas', 'dollar', 'Contas'], ['categorias', 'shield', 'Categorias']]; // só no computador
 const TABS = [['inicio', 'home', 'Início'], ['calendario', 'cal', 'Calendário'], ['transacoes', 'list', 'Transações'], ['graficos', 'pie', 'Gráficos'], ['ajustes', 'gear', 'Ajustes']];
 function render(keepScroll = true) {
   document.body.classList.toggle('logged', isLogged());
@@ -1482,8 +1473,7 @@ function saldoModal(a) {
     e.preventDefault();
     const v = r2(parseMoney(inp.value));
     if (!Number.isFinite(v)) return toast('Digite um valor válido');
-    // Só o que de hoje já foi pago está dentro do saldo do banco; o que ainda está pendente hoje ainda vai sair/entrar.
-    if (v !== accBalance(a)) { a.balance = v; a.balanceDate = T0; a.balanceIncl = LIVE().filter(t => t.accountId === a.id && t.date === T0 && t.paid).map(t => t.id); save(); }
+    if (v !== accBalance(a)) { a.balance = v; a.balanceDate = T0; delete a.balanceIncl; save(); }
     closeModal(); render(); toast('Saldo atualizado: ' + brl(v));
   });
 }
@@ -1544,7 +1534,6 @@ function txForm(t) {
   <label class="f"><span>Descrição</span><input class="in" name="desc" value="${esc(t.desc)}" placeholder="Ex.: Conta de luz"></label>
   <label class="f"><span>Categoria</span><select class="in" name="categoryId" id="fcat"></select></label>
   <label class="f"><span>Conta</span><select class="in" name="accountId">${accOpts}</select></label>
-  <div class="box between"><b>${type === 'receita' ? 'Recebido' : 'Pago'}</b><label class="switch"><input type="checkbox" name="paid" ${t.paid ? 'checked' : ''}><i></i></label></div>
   </div><div class="txc">
   <div class="box"><div class="between"><b style="font-size:16px">Repetir</b><label class="switch"><input type="checkbox" name="rep" id="frep" ${rep ? 'checked' : ''}><i></i></label></div>
    <div id="repbox" style="${rep ? '' : 'display:none'}"><div class="muted" style="margin:14px 0 8px">Frequência</div>
@@ -1581,7 +1570,7 @@ function txForm(t) {
     const amount = r2(parseMoney(f.amount.value));
     if (!(amount > 0)) { toast('Informe um valor'); return; }
     if (!f.date.value) { toast('Informe a data'); return; }
-    const base = { type: f.type.value, amount, date: f.date.value, desc: f.desc.value.trim(), categoryId: f.categoryId.value, accountId: f.accountId.value, paid: f.paid.checked, note: f.note.value.trim() };
+    const base = { type: f.type.value, amount, date: f.date.value, desc: f.desc.value.trim(), categoryId: f.categoryId.value, accountId: f.accountId.value, paid: !!t.paid, note: f.note.value.trim() };
     const repOn = f.rep.checked, R = { ...f._r, until: f.until.value, count: parseInt(f.count.value) || 12 };
     if (repOn && R.end === 'ate' && !R.until) { toast('Informe a data final'); return; }
     const o = f._orig;
