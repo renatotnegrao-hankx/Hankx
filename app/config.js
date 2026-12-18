@@ -6,5 +6,5 @@
    Enquanto estiver vazio, o app abre em modo demonstração (não salva nada).
    ===================================================================== */
 window.HANKX_CONFIG = {
-  googleClientId: ''   // ex.: '123456789-abcdefg.apps.googleusercontent.com'
+  googleClientId: '693477795088-f88hp8rv9htdphpk8tat7302t68nrdga.apps.googleusercontent.com'   // ex.: '123456789-abcdefg.apps.googleusercontent.com'
 };
