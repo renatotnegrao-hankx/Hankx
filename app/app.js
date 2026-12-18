@@ -630,7 +630,7 @@ function scrGraficosMob() {
 }
 
 /* ---------- Ajustes ---------- */
-const SKINS = [['padrao', '⚙️', 'Padrão', 'Tema padrão'], ['feminino', '🌸', 'Feminino', 'Tons de rosa'], ['minimal', '⬜', 'Minimal', 'Clean & moderno'], ['magico', '✨', 'Mágico', 'Azul royal, roxo e dourado'], ['uniao', '🌍', 'União dos Povos', 'Planeta Terra'], ['estiloso', '💜', 'Estiloso', 'Claro, roxo e cartões brancos'], ['ios', '📱', 'Elegante', 'Limpo e arredondado'], ['office', '📊', 'Executivo', 'Sóbrio, estilo planilha'], ['material', '🔵', 'Moderno', 'Cores suaves e formas amplas']];
+const SKINS = [['padrao', '⚙️', 'Padrão', 'Tema padrão'], ['feminino', '🌸', 'Feminino', 'Tons de rosa'], ['minimal', '⬜', 'Minimal', 'Clean & moderno'], ['magico', '✨', 'Mágico', 'Azul royal, roxo e dourado'], ['uniao', '🌍', 'União dos Povos', 'Planeta Terra'], ['estiloso', '💜', 'Estiloso', 'Claro, roxo e cartões brancos'], ['ios', '📱', 'Elegante', 'Limpo e arredondado'], ['office', '📊', 'Executivo', 'Sóbrio, estilo planilha'], ['material', '🔵', 'Moderno', 'Cores suaves e formas amplas'], ['papel', '📜', 'Papel', 'Amarelado, cor de papel']];
 function li(act, icon, title, sub, cls = '', extra = '') {
   return `<button class="li ${cls}" data-act="${act}" ${extra}>${I(icon)}<span class="tx2"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${cls ? '' : I('right')}</button>`;
 }
@@ -1433,9 +1433,9 @@ function applyTheme() {
   if (st.skin === 'masculino') { st.skin = 'padrao'; st0[kS] = 'padrao'; } // tema Masculino removido
   if (['bissexual', 'hetero', 'lesbica', 'diversidade', 'alegria'].includes(st.skin)) st.skin = 'magico';
   if (st.deskTheme === 'mobills') { st0.skinD = 'estiloso'; st0.deskTheme = 'app'; if (kS === 'skinD') st.skin = 'estiloso'; } // antigo "visual no notebook"
-  const dark = st.theme === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : st.theme === 'dark';
+  const dark = st.skin === 'papel' ? false : st.theme === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : st.theme === 'dark'; // Papel é sempre claro
   const mob = st.skin === 'estiloso' && isPremium();
-  const skin0 = st.skin; if (!isPremium()) st.skin = 'padrao';
+  const skin0 = st.skin; if (!isPremium() && st.skin !== 'papel') st.skin = 'padrao';
   b.className = mob ? 'light skin-mobills' :  (dark || st.skin === 'dos' ? '' : 'light ') + 'skin-' + st.skin;
   if (typeof isLogged === 'function') { b.classList.toggle('logged', isLogged()); b.classList.toggle('desk', isDesk()); }
   st.skin = skin0; st0[kS] = st.skin;
