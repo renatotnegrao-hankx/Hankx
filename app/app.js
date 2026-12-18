@@ -25,7 +25,7 @@ function defaults() {
   const acc = uid();
   return {
     v: 1, updatedAt: Date.now(),
-    settings: { period: 'mensal', budget: false, carry: false, hideFuture: false, theme: 'auto', currency: 'R$', showNote: true, font: 'giz', iconStyle: 'preenchido', reminders: 'semanal', autoBackup: false, passHash: '', view: 'all', lastBackup: 0 },
+    settings: { period: 'mensal', budget: false, carry: false, hideFuture: false, theme: 'auto', currency: 'R$', showNote: true, font: 'giz', iconStyle: 'preenchido', reminders: 'semanal', autoBackup: false, passHash: '', view: 'all', lastBackup: 0, look: 'lousa' },
     accounts: [{ id: acc, name: 'Principal' }],
     categories: [...CAT_EXP.map(([name, icon]) => ({ id: uid(), type: 'despesa', name, icon, budget: 0 })), ...CAT_INC.map(([name, icon]) => ({ id: uid(), type: 'receita', name, icon, budget: 0 }))],
     transactions: []
@@ -33,7 +33,7 @@ function defaults() {
 }
 let S = null;
 let DEMO = false;
-const V = { tab: 'gastos', stack: [], anchor: today(), sort: 'data-desc', edit: false, catType: 'despesa', catSort: 'az', draft: null, sync: 'off', locked: false };
+const V = { tab: 'gastos', stack: [], anchor: today(), sort: 'data-desc', edit: false, catType: 'despesa', catSort: 'az', gTab: 'categ', gKind: 'despesa', calDay: null, draft: null, sync: 'off', locked: false };
 
 /* ---------- utilitários de dinheiro ---------- */
 const money = n => { const v = r2(n); return `${S.settings.currency} ${Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; };
@@ -225,13 +225,14 @@ const IC = {
   chev: '<svg class="chev" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 8 8-8 8"/></svg>',
   rep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 0-14-5.3L4 9"/><path d="M4 4v5h5"/><path d="M4 12a8 8 0 0 0 14 5.3L20 15"/><path d="M20 20v-5h-5"/></svg>',
   tabs: {
+    calendario: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="24" height="22" rx="4"/><path d="M10 3v6M22 3v6M4 13h24"/></svg>',
+    graficos: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4a12 12 0 1 0 12 12H16z"/><path d="M20 3.5A12 12 0 0 1 28.5 12H20z"/></svg>',
     gastos: '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M3 15.5 15 3h12v12L15 27.5Zm19-8.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" opacity=".95"/><text x="13" y="20" font-size="11" font-weight="700" fill="#fff" transform="rotate(-45 13 17)">$</text></svg>',
     transacoes: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="20" height="22" rx="3"/><path d="M10 3v5M14 3v5M18 3v5M22 3v5M10 14h12M10 19h12M10 24h8"/></svg>',
     categorias: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="22" height="24" rx="2"/><path d="M5 16h22M13 10h6M13 22h6"/></svg>',
     ajustes: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="4.5"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8"/></svg>'
   }
 };
-const ci = c => `<span class="ci">${esc(c?.icon || '🏷️')}</span>`;
 
 /* ---------- opções de ajustes ---------- */
 const BOOL = [[false, 'Desligado'], [true, 'Ligado']];
@@ -243,6 +244,7 @@ const OPTS = {
   theme: { t: 'Modo escuro', v: [['off', 'Desligado'], ['on', 'Ligado'], ['auto', 'Automático']] },
   currency: { t: 'Símbolo da moeda', v: [['R$', 'R$'], ['$', '$'], ['€', '€'], ['£', '£']] },
   showNote: { t: 'Mostrar nota da transação', v: BOOL },
+  look: { t: 'Visual do app', v: [['lousa', 'Lousa'], ['classico', 'Clássico']], h: 'Lousa: fundo escuro de giz, fonte menor e ícones coloridos.' },
   font: { t: 'Fonte do resumo', v: [['giz', 'Giz'], ['padrao', 'Padrão']] },
   iconStyle: { t: 'Estilo do ícone da categoria', v: [['preenchido', 'Preenchido'], ['contorno', 'Contorno']] },
   reminders: { t: 'Lembretes', v: [['off', 'Desligado'], ['diario', 'Todo dia'], ['semanal', 'Toda semana']], h: 'Ao abrir o app, mostra um aviso se você ficou esse tempo sem registrar nada.' },
@@ -253,8 +255,8 @@ const optLabel = k => { const o = OPTS[k]; const cur = S.settings[k]; return (o.
 /* ---------- telas ---------- */
 function navbar(l, t, r) { return `<div class="nb"><span class="l">${l}</span><b>${t}</b><span class="r">${r}</span></div>`; }
 function tabbar() {
-  const T = [['gastos', 'Gastos'], ['transacoes', 'Transações'], ['categorias', 'Categorias'], ['ajustes', 'Ajustes']];
-  return `<nav class="tabbar">${T.map(([k, n]) => `<button class="${V.tab === k ? 'on' : ''}" data-act="tab" data-v="${k}">${IC.tabs[k]}<span>${n}</span></button>`).join('')}</nav>`;
+  const T = [['gastos', 'Gastos', 'sky'], ['calendario', 'Calendário', 'yellow'], ['transacoes', 'Transações', 'mint'], ['graficos', 'Gráficos', 'pink'], ['categorias', 'Categorias', 'orange'], ['ajustes', 'Ajustes', 'lilac']];
+  return `<nav class="tabbar">${T.map(([k, n, g]) => `<button class="${V.tab === k ? 'on' : ''}" data-act="tab" data-v="${k}" style="--g1:${GR[g][0]};--g2:${GR[g][1]}">${IC.tabs[k]}<span>${n}</span></button>`).join('')}</nav>`;
 }
 const monthPill = () => `<button class="pill" data-act="monthpick">${esc(periodLabel())}</button>`;
 
@@ -325,6 +327,116 @@ function scrCategorias() {
     <div class="list">${L.map(c => `<div class="li" data-act="editcat" data-id="${c.id}">${V.edit ? `<button class="del" data-act="delcat" data-id="${c.id}">−</button>` : ''}${ci(c)}<div class="m"><div class="n">${esc(c.name)}</div>${S.settings.budget && c.type === 'despesa' && c.budget ? `<div class="d">limite ${money(c.budget)}</div>` : ''}</div>${V.edit ? '' : IC.chev}</div>`).join('')}</div></div></div>`;
 }
 
+/* ---------- visual lousa: ícones coloridos ---------- */
+const GR = { coral: ['#ff9a8b', '#ff5d73'], orange: ['#ffc07a', '#ff8a3d'], yellow: ['#ffe58a', '#ffc83d'], mint: ['#8bf0c0', '#3fd08f'], sky: ['#8ad8ff', '#4aa8ff'], lilac: ['#cdbcff', '#9a82ff'], pink: ['#ffa6d3', '#ff6fb1'] };
+const IP = {
+  drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  food: '<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6 15h4"/>',
+  fuel: '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M7 8h6M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  car: '<path d="m5 16 1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/>',
+  home: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+  ticket: '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M13 7v10"/>',
+  wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".8"/>',
+  coins: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-1-1.5-1.5-2.7-1.5-1.5 0-2.5.8-2.5 1.9 0 2.7 5.4 1.2 5.4 4 0 1.1-1.1 1.9-2.7 1.9-1.3 0-2.4-.6-2.9-1.7M12 6v1.5M12 16.5V18"/>',
+  chart: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  broom: '<path d="m14 3-4 8M6 11h8l3 10H3z"/>',
+  tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>'
+};
+const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IP[k]}</svg>`;
+const CV = [[/[áa]gua/, 'drop', 'sky'], [/aliment|mercado/, 'food', 'orange'], [/cart[ãa]o/, 'card', 'yellow'], [/combust|gasol/, 'fuel', 'orange'], [/energia|luz/, 'bolt', 'sky'], [/transp|ipva|carro|seguro|[ôo]nix/, 'car', 'lilac'], [/moradia|casa|alug/, 'home', 'mint'], [/sa[úu]de/, 'heart', 'pink'], [/lazer/, 'ticket', 'pink'], [/internet/, 'wifi', 'sky'], [/sal[áa]rio|adiant|13|f[ée]rias|plr|abono|gratif|conta|poupan/, 'coins', 'mint'], [/invest|empr[ée]st|consign|financ/, 'chart', 'lilac'], [/faxina/, 'broom', 'mint']];
+function catVis(c) {
+  const n = (c?.name || '').toLowerCase();
+  const m = CV.find(([re]) => re.test(n));
+  if (m) return { k: m[1], g: GR[m[2]] };
+  return c?.type === 'receita' ? { k: 'coins', g: GR.mint } : { k: 'tag', g: GR.coral };
+}
+const ci = c => {
+  if (S.settings.look !== 'lousa') return `<span class="ci">${esc(c?.icon || '🏷️')}</span>`;
+  const v = catVis(c);
+  return `<span class="ci tl" style="--g1:${v.g[0]};--g2:${v.g[1]}">${svgI(v.k)}</span>`;
+};
+
+/* ---------- calendário e gráficos ---------- */
+const kfmt = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1000 ? (a / 1000).toFixed(1).replace('.', ',') + 'k' : String(Math.round(a))); };
+const sgn = v => (v < 0 ? '−' : '') + money(v);
+function monthData() {
+  const y = +V.anchor.slice(0, 4), m = +V.anchor.slice(5, 7), dim = new Date(y, m, 0).getDate();
+  const a = `${y}-${pad(m)}-01`, b = `${y}-${pad(m)}-${pad(dim)}`;
+  const prior = expand('0000-01-01', addDays(a, -1));
+  const open = r2(sum(prior, 'receita') - sum(prior, 'despesa'));
+  const L = expand(a, b), by = {};
+  L.forEach(x => { (by[x.date] = by[x.date] || []).push(x); });
+  let run = open; const days = [];
+  for (let d = 1; d <= dim; d++) { const k = `${y}-${pad(m)}-${pad(d)}`, it = by[k] || [], inc = sum(it, 'receita'), exp = sum(it, 'despesa'); run = r2(run + inc - exp); days.push({ k, d, it, inc, exp, run }); }
+  const inc = sum(L, 'receita'), exp = sum(L, 'despesa');
+  return { y, m, dim, a, b, L, open, days, inc, exp, end: r2(open + inc - exp), first: new Date(y, m - 1, 1).getDay() };
+}
+const monthNav = M => `<div class="nb"><button class="arrow" data-act="cmprev" aria-label="Mês anterior">${IC.left}</button><button class="pill" data-act="monthpick">${cap(MESES[M.m - 1])} ${M.y}</button><button class="arrow" data-act="cmnext" aria-label="Próximo mês">${IC.right}</button></div>`;
+const txRow = x => { const c = cat(x.t.categoryId); return `<div class="li" data-act="open" data-id="${x.t.id}">${ci(c)}<div class="m"><div class="n">${esc(c?.name || '—')}</div><div class="d">${fmtLong(x.date)}${x.rep ? ' ' + IC.rep : ''}</div></div><span class="v ${x.type === 'receita' ? 'inc' : 'exp'}">${money(x.amount)}</span>${IC.chev}</div>`; };
+function scrCalendario() {
+  const M = monthData(), td = today(), sameM = d => d && d.slice(0, 7) === M.a.slice(0, 7);
+  const sel = sameM(V.calDay) ? V.calDay : sameM(td) ? td : (M.days.find(x => x.it.length) || M.days[0]).k;
+  const wk = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(w => `<div class="cwk">${w}</div>`).join('');
+  const cells = Array(M.first).fill('<i class="cd e"></i>').concat(M.days.map(x => `<button class="cd${x.k === sel ? ' sel' : ''}${x.k === td ? ' today' : ''}" data-act="calday" data-d="${x.k}"><b>${x.d}</b><em class="${x.run < 0 ? 'n' : ''}">${x.it.length || x.k >= td ? kfmt(x.run) : ''}</em><u>${x.inc ? '<s class="g"></s>' : ''}${x.exp ? '<s class="o"></s>' : ''}</u></button>`)).join('');
+  const D = M.days.find(x => x.k === sel);
+  return `<div class="screen">${monthNav(M)}${banner()}
+    <div class="scroll"><div class="gcard cal"><div class="cgrid">${wk}${cells}</div></div>
+    <div class="hd">Composição do saldo</div>
+    <div class="gcard eq"><div>Saldo inicial<b>${sgn(M.open)}</b></div><i>+</i><div>Receitas<b class="gr1">${money(M.inc)}</b></div><i>−</i><div>Despesas<b class="rd1">${money(M.exp)}</b></div><i>=</i><div>Saldo final<b class="${M.end < 0 ? 'rd1' : 'gr1'}">${sgn(M.end)}</b></div></div>
+    <div class="hd">${fmtLong(sel)} · saldo do dia ${sgn(D.run)}</div>
+    ${D.it.length ? `<div class="list">${D.it.map(txRow).join('')}</div>` : '<div class="empty" style="padding:26px">Nada lançado neste dia.</div>'}
+    <div style="padding:14px"><button class="big" data-act="new" data-t="despesa">+ Nova transação</button></div></div></div>`;
+}
+function byCat(L, ty) {
+  const by = {}; L.filter(x => x.type === ty).forEach(x => { const k = x.t.categoryId; by[k] = (by[k] || 0) + x.amount; });
+  const tot = r2(Object.values(by).reduce((s, v) => s + v, 0));
+  return { tot, rows: Object.entries(by).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ c: cat(id), v: r2(v), p: tot ? v / tot : 0 })) };
+}
+const catRow = (r, pos) => { const v = catVis(r.c), col = v.g[1]; return `<div class="gr">${pos ? `<span class="pos${pos === 1 ? ' p1' : ''}">${pos}º</span>` : ''}${ci(r.c)}<div class="m"><div class="t"><span>${esc(r.c?.name || '—')}</span><span>${money(r.v)}</span></div><div class="bar"><i><b style="width:${Math.max(2, r.p * 100)}%;background:${col}"></b></i><span>${Math.round(r.p * 100)}%</span></div></div></div>`; };
+function donutSvg(B, ty) {
+  const R = 56, C = 2 * Math.PI * R; let cum = 0;
+  const arcs = B.rows.map(r => { const ln = r.p * C, o = `<circle cx="85" cy="85" r="${R}" fill="none" stroke="${catVis(r.c).g[1]}" stroke-width="22" stroke-dasharray="${Math.max(0, ln - 3).toFixed(1)} ${(C - ln + 3).toFixed(1)}" stroke-dashoffset="${(-cum).toFixed(1)}" transform="rotate(-90 85 85)"/>`; cum += ln; return o; }).join('');
+  return `<svg viewBox="0 0 170 170" style="width:170px;height:170px;display:block;margin:0 auto" role="img" aria-label="Gráfico por categoria">${arcs || `<circle cx="85" cy="85" r="${R}" fill="none" stroke="rgba(127,127,127,.25)" stroke-width="22"/>`}<text x="85" y="78" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">Total de ${ty === 'despesa' ? 'despesas' : 'receitas'}</text><text x="85" y="99" text-anchor="middle" font-size="20" fill="${ty === 'despesa' ? '#ff8a80' : '#7ee8b4'}">${S.settings.currency} ${Math.round(B.tot).toLocaleString('pt-BR')}</text><text x="85" y="115" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">${B.rows.length} categorias</text></svg>`;
+}
+function projData(M) {
+  let run = M.open; const out = [];
+  for (let k = 0; k < 12; k++) {
+    const s = addMonths(M.a, k), e = `${s.slice(0, 8)}${pad(new Date(+s.slice(0, 4), +s.slice(5, 7), 0).getDate())}`, L = expand(s, e);
+    const inc = sum(L, 'receita'), exp = sum(L, 'despesa'); run = r2(run + inc - exp);
+    out.push({ s, inc, exp, run });
+  }
+  return out;
+}
+function scrGraficos() {
+  const M = monthData(), tab = V.gTab, ty = V.gKind;
+  const seg = (a, items, cur) => `<div class="seg">${items.map(([v, n]) => `<button class="${cur === v ? 'on' : ''}" data-act="${a}" data-v="${v}">${n}</button>`).join('')}</div>`;
+  let body = '';
+  if (tab === 'categ') {
+    const B = byCat(M.L, ty);
+    body = seg('gkind', [['despesa', 'Despesas'], ['receita', 'Receitas']], ty) + `<div class="gcard">${donutSvg(B, ty)}${B.rows.length ? B.rows.map(r => catRow(r, 0)).join('') : '<div class="empty" style="padding:20px">Sem lançamentos neste mês.</div>'}</div>`;
+  } else if (tab === 'rank') {
+    const E = byCat(M.L, 'despesa'), I = byCat(M.L, 'receita');
+    body = `<div class="gcard"><h4>Onde você mais gastou · <span class="rd1">${money(E.tot)}</span></h4>${E.rows.map((r, i) => catRow(r, i + 1)).join('') || '<div class="empty" style="padding:16px">Sem despesas.</div>'}</div>
+    <div class="gcard"><h4>De onde veio o dinheiro · <span class="gr1">${money(I.tot)}</span></h4>${I.rows.map((r, i) => catRow(r, i + 1)).join('') || '<div class="empty" style="padding:16px">Sem receitas.</div>'}</div>`;
+  } else {
+    const P = projData(M), W = 330, H = 110, vals = P.map(x => x.run), lo = Math.min(0, ...vals), hi = Math.max(1, ...vals);
+    const pts = P.map((x, i) => [10 + i * ((W - 20) / 11), 8 + H - ((x.run - lo) / (hi - lo || 1)) * H]);
+    const line = pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+    const labs = pts.map((p, i) => (i % 2 === 0 || i === 11) ? `<text x="${Math.min(Math.max(p[0], 16), W - 16).toFixed(1)}" y="${(p[1] - 8).toFixed(1)}" text-anchor="middle" font-size="10.5" fill="#ffe58a">${kfmt(P[i].run)}</text>` : '').join('');
+    const mon = pts.map((p, i) => (i % 2 === 0 || i === 11) ? `<text x="${p[0].toFixed(1)}" y="${H + 28}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".65">${cap(MESES[+P[i].s.slice(5, 7) - 1].slice(0, 3))}</text>` : '').join('');
+    const mx = Math.max(1, ...P.flatMap(x => [x.inc, x.exp]));
+    const tI = r2(P.reduce((s, x) => s + x.inc, 0)), tE = r2(P.reduce((s, x) => s + x.exp, 0));
+    body = `<div class="eq"><div>Receitas<b class="gr1">${money(tI)}</b></div><div>Despesas<b class="rd1">${money(tE)}</b></div><div>Saldo em ${cap(MESES[+P[11].s.slice(5, 7) - 1].slice(0, 3))}<b>${sgn(P[11].run)}</b></div></div>
+    <div class="gcard"><h4>Evolução do saldo</h4><svg viewBox="0 0 ${W} ${H + 36}" style="width:100%;display:block" role="img" aria-label="Evolução do saldo nos próximos 12 meses"><polyline points="${line}" fill="none" stroke="#5ab8ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="#22282a" stroke="#f2eee3" stroke-width="1.8"/>`).join('')}${labs}${mon}</svg></div>
+    <div class="gcard"><h4>Receitas × despesas por mês</h4>${P.map(x => `<div class="mr"><div class="t"><span>${cap(MESES[+x.s.slice(5, 7) - 1])} ${x.s.slice(0, 4)}</span><span class="${x.inc - x.exp < 0 ? 'rd1' : 'gr1'}">${x.inc - x.exp < 0 ? 'Falta' : 'Sobra'} ${money(x.inc - x.exp)}</span></div><div class="bar"><small>Receitas</small><i><b style="width:${x.inc / mx * 100}%;background:#3fd08f"></b></i><span>${money(x.inc)}</span></div><div class="bar"><small>Despesas</small><i><b style="width:${x.exp / mx * 100}%;background:#ff6f7d"></b></i><span>${money(x.exp)}</span></div></div>`).join('')}</div>`;
+  }
+  return `<div class="screen">${monthNav(M)}${banner()}
+    <div class="scroll">${seg('gtab', [['categ', 'Categ.'], ['proj', 'Projeção'], ['rank', 'Ranking']], tab)}${body}</div></div>`;
+}
+
 const row = (k, v, act, extra = '') => `<button class="row" data-act="${act}" ${extra}><span class="k">${k}</span><span class="vv">${v}</span>${IC.chev}</button>`;
 function scrAjustes() {
   const v = S.settings.view, an = v === 'all' ? 'Todas as contas' : acc(v)?.name || 'Todas as contas';
@@ -339,7 +451,7 @@ function scrAjustes() {
     <div class="sect">Gerenciar contas</div><div class="grp">${row('Contas', '', 'go', 'data-p="accounts"')}</div>
     <div class="sect">Sincronização automática</div><div class="grp">${row('Google Drive', gdv, 'go', 'data-p="drive"')}</div>
     <div class="sect">Interface</div><div class="grp">
-      ${row('Modo escuro', optLabel('theme'), 'opt', 'data-k="theme"')}${row('Símbolo da moeda', optLabel('currency'), 'opt', 'data-k="currency"')}
+      ${row('Visual do app', optLabel('look'), 'opt', 'data-k="look"')}${row('Modo escuro', optLabel('theme'), 'opt', 'data-k="theme"')}${row('Símbolo da moeda', optLabel('currency'), 'opt', 'data-k="currency"')}
       ${row('Mostrar nota da transação', optLabel('showNote'), 'opt', 'data-k="showNote"')}${row('Fonte do resumo', optLabel('font'), 'opt', 'data-k="font"')}
       ${row('Estilo do ícone da categoria', optLabel('iconStyle'), 'opt', 'data-k="iconStyle"')}</div>
     <div class="sect">Geral</div><div class="grp">
@@ -459,13 +571,14 @@ function applyTheme() {
   const dark = t === 'on' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.body.classList.toggle('dark', dark);
   document.body.classList.toggle('plain-font', S?.settings.font === 'padrao');
+  document.body.classList.toggle('lousa', S?.settings.look === 'lousa');
   document.body.classList.toggle('outline', S?.settings.iconStyle === 'contorno');
-  $('#themecolor').content = dark ? '#2b2b2d' : '#fdfcf8';
+  $('#themecolor').content = S?.settings.look === 'lousa' ? '#1b2022' : dark ? '#2b2b2d' : '#fdfcf8';
 }
 function render() {
   if (!S) return;
   applyTheme();
-  const scr = { gastos: scrGastos, transacoes: scrTransacoes, categorias: scrCategorias, ajustes: scrAjustes }[V.tab]();
+  const scr = { gastos: scrGastos, calendario: scrCalendario, transacoes: scrTransacoes, graficos: scrGraficos, categorias: scrCategorias, ajustes: scrAjustes }[V.tab]();
   const top = V.stack[V.stack.length - 1];
   const keepScroll = $('#app .scroll')?.scrollTop || 0;
   $('#app').innerHTML = scr + tabbar();
@@ -509,6 +622,11 @@ function download(name, text, type) {
 async function hash(pin) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hankx:' + pin)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 
 const A = {
+  calday(el) { V.calDay = el.dataset.d; render(); },
+  cmprev() { V.anchor = addMonths(V.anchor.slice(0, 8) + '01', -1); V.calDay = null; render(); },
+  cmnext() { V.anchor = addMonths(V.anchor.slice(0, 8) + '01', 1); V.calDay = null; render(); },
+  gtab(el) { V.gTab = el.dataset.v; render(); },
+  gkind(el) { V.gKind = el.dataset.v; render(); },
   tab(el) { V.tab = el.dataset.v; V.edit = false; V.stack = []; render(); },
   prev() { shift(-1); }, next() { shift(1); },
   help() { modal(`<h3>Como usar</h3><p style="line-height:1.5;margin:0">Toque em <b>+ Despesa</b> ou <b>+ Receita</b> para lançar. Em <b>Transações</b> você edita, ordena e exporta. Gire o aparelho para ver os relatórios.</p><button class="mbtn" data-act="m-no">Ok</button>`); },

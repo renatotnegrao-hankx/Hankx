@@ -166,3 +166,68 @@ body.dark .q{border-color:#ddd;color:#ddd}
   #app,#page{max-width:520px;left:50%;right:auto;width:520px;transform:translateX(-50%)}
   .tabbar{max-width:520px;left:50%;right:auto;width:520px;transform:translateX(-50%)}
 }
+/* ---------- calendário e gráficos ---------- */
+.gcard{margin:10px 14px;border:1.5px dashed var(--line);border-radius:16px;background:var(--row);padding:12px}
+.gcard h4{margin:0 0 6px;font-weight:400;font-size:16px}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cwk{text-align:center;color:var(--sub);font-size:12px;padding:2px 0 6px}
+.cd{height:54px;display:flex;flex-direction:column;align-items:center;gap:1px;padding-top:3px;border-top:1.5px dashed var(--line);color:var(--text);min-width:0}
+.cd.e{border-top-color:transparent}
+.cd b{font-weight:400;font-size:14px;width:24px;height:24px;line-height:23px;border-radius:50%;text-align:center}
+.cd.today b{border:1.5px dashed var(--yellow);color:var(--yellow)}
+.cd.sel{background:rgba(127,127,127,.16);border-radius:10px}
+.cd em{font-style:normal;font-size:10px;color:var(--green);line-height:12px}.cd em.n{color:var(--red)}
+.cd u{display:flex;gap:3px;height:5px;margin-top:2px;text-decoration:none}
+.cd s{width:5px;height:5px;border-radius:50%}.cd s.g{background:#3fd08f}.cd s.o{background:#ff8a3d}
+.eq{display:flex;align-items:stretch;gap:4px}
+.eq>div{flex:1;min-width:0;text-align:center;border:1.5px dashed var(--line);border-radius:12px;padding:7px 2px;font-size:11px;color:var(--sub)}
+.eq>div b{display:block;font-weight:400;font-size:13px;color:var(--text);margin-top:3px;white-space:nowrap}
+.eq>i{align-self:center;font-style:normal;color:var(--sub)}
+.eq .gr1,.gr1{color:var(--green)!important}.eq .rd1,.rd1{color:var(--red)!important}
+.hd{padding:12px 16px 2px;color:var(--sub);font-size:13px}
+.gr{display:flex;align-items:center;gap:10px;margin-top:12px}.gr .m{flex:1;min-width:0}
+.gr .t,.mr .t{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bar{display:flex;align-items:center;gap:8px;margin-top:4px}
+.bar i{flex:1;height:8px;border-radius:4px;background:rgba(127,127,127,.2);display:block}.bar i b{display:block;height:8px;border-radius:4px}
+.bar span{min-width:34px;text-align:right;font-size:12px;color:var(--sub);white-space:nowrap}.bar small{width:54px;font-size:11px;color:var(--sub)}
+.mr{padding:8px 0;border-top:1.5px dashed var(--line)}.mr .bar span{min-width:84px}
+.pos{width:24px;height:24px;border-radius:50%;border:1.5px dashed var(--sub);display:grid;place-items:center;font-size:11px;color:var(--sub);flex:none}
+.pos.p1{background:linear-gradient(135deg,#ffe58a,#ffc83d);color:#22282a;border-color:transparent}
+.nb .arrow{min-width:44px;min-height:44px}
+.tabbar button{min-width:0}
+/* ---------- visual LOUSA: fonte menor, giz e ícones coloridos ---------- */
+body.lousa{
+  --nav:#1b2022; --bg:#22282a; --row:rgba(255,255,255,.04); --line:rgba(242,238,227,.2); --text:#f2eee3; --sub:rgba(242,238,227,.66);
+  --acc:#ffd24d; --link:#ffe58a; --lab:#8ad8ff; --tab:#1b2022; --tabOff:rgba(242,238,227,.62);
+  --green:#7ee8b4; --red:#ff8a80; --greenBg:#2c7a58; --redBg:#a84454; --yellow:#ffd24d; --seg:transparent; --pill:rgba(255,255,255,.09); --chalk:#22282a; --carry:rgba(255,210,77,.12);
+  font-family:"Patrick Hand","Chalkboard SE","Chalkduster","Marker Felt","Comic Sans MS",cursive;font-size:14px}
+body.lousa,body.lousa .scroll,body.lousa #page{background-color:#22282a;
+  background-image:radial-gradient(ellipse at 18% 6%,rgba(255,255,255,.07),transparent 45%),radial-gradient(ellipse at 85% 65%,rgba(255,255,255,.05),transparent 50%),repeating-linear-gradient(118deg,rgba(255,255,255,.014) 0 2px,transparent 2px 9px)}
+body.lousa .nb{border-bottom:2px dashed var(--line);min-height:calc(env(safe-area-inset-top) + 48px)}
+body.lousa .nb b{font-size:17px;font-weight:400}
+body.lousa .nb .l,body.lousa .nb .r,body.lousa .nb2{font-size:15px}
+body.lousa .pill{font-size:15px;font-weight:400;padding:5px 20px;min-width:130px;border:1.5px dashed var(--acc);color:var(--acc)}
+body.lousa .li{min-height:52px;padding:8px 12px;border-bottom:1.5px dashed var(--line)}
+body.lousa .li .n{font-size:15px}body.lousa .li .d{font-size:12px}body.lousa .li .nt{font-size:12px}body.lousa .li .v{font-size:15px}
+body.lousa .list{border-top:1.5px dashed var(--line)}
+body.lousa .ci{filter:none}
+.ci.tl{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#1d2224;box-shadow:0 2px 0 rgba(0,0,0,.3);flex:none;font-size:0}
+.ci.tl svg{width:18px;height:18px}
+body.lousa .seg{border:1.5px dashed rgba(242,238,227,.45);border-radius:12px;padding:2px;gap:2px;width:min(92%,420px)}
+body.lousa .seg button{padding:6px;font-size:14px;border-radius:9px;color:var(--text)}
+body.lousa .seg button.on{background:#f2eee3;color:#22282a}
+body.lousa .row{min-height:46px;border-bottom:1.5px dashed var(--line)}body.lousa .row .k,body.lousa .row .vv{font-size:15px}
+body.lousa .sect{font-size:13px;background:transparent;padding:16px 16px 6px}
+body.lousa .tbar{font-size:14px;margin:12px 14px 0;border-radius:13px;overflow:hidden}
+body.lousa .tbar .g{background:#3fd08f;color:#22282a}body.lousa .tbar .rd{background:#ff6f7d;color:#22282a}
+body.lousa .tabbar{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);border:1.5px dashed rgba(242,238,227,.4);border-radius:20px;padding:4px 2px;background:#1b2022}
+body.lousa .tabbar button{font-size:10.5px;gap:1px}
+body.lousa .tabbar svg{width:20px;height:20px;padding:5px 8px;box-sizing:content-box;border-radius:10px}
+body.lousa .tabbar button.on{color:var(--text)}
+body.lousa .tabbar button.on svg{background:linear-gradient(135deg,var(--g1),var(--g2));color:#1d2224;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+body.lousa .scroll{padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
+body.lousa .bl{font-size:22px}body.lousa .bl.cat{font-size:18px;padding-left:26px}body.lousa .bl.bal{font-size:24px}
+body.lousa .btns button{font-size:17px;padding:7px 16px;border:1.5px dashed #fff}
+body.lousa .rot{font-size:13px}
+body.lousa .fld .k{font-size:14px}body.lousa .fld .c,body.lousa .fld input,body.lousa .fld select{font-size:17px}
+body.lousa .big{font-size:16px;font-weight:400;border:1.5px dashed rgba(242,238,227,.5);background:transparent;color:var(--text)}
