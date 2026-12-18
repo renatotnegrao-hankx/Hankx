@@ -1,0 +1,80 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-18T05:45:00Z"
+ },
+ "title": "Hankx - telas estilo lousa",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Calendário",
+   "radius": 28
+  },
+  "Transacoes.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Transações",
+   "radius": 28
+  },
+  "Composicao.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Composição do saldo",
+   "radius": 28
+  },
+  "Categorias.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Gráficos · categorias",
+   "radius": 28
+  },
+  "Projecao.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Gráficos · projeção",
+   "radius": 28
+  },
+  "Ranking.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Gráficos · ranking",
+   "radius": 28
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Transacoes.dc.html",
+  "Composicao.dc.html",
+  "Categorias.dc.html",
+  "Projecao.dc.html",
+  "Ranking.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -260,
+   "text": "Hankx · telas estilo lousa",
+   "kind": "title1",
+   "maxW": 2760
+  }
+ },
+ "designSystems": []
+}
