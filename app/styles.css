@@ -1717,7 +1717,7 @@ body.skin-lousa .tval{font-weight:800}
 body.skin-lousa .titlebar{border-bottom:2px dashed var(--chalk);padding-bottom:10px;margin-bottom:12px}
 body.skin-lousa .titlebar .ib,body.skin-lousa .mbar-r .ib{background:var(--accent)!important;color:var(--accent-ink)!important;border-radius:11px!important;width:36px;height:36px}
 body.skin-lousa .titlebar .ib .ico,body.skin-lousa .mbar .ib .ico{color:var(--accent-ink)!important}
-body.skin-lousa .avatar{border-radius:12px;background:var(--accent);color:var(--accent-ink);border:0}
+body.skin-lousa .avatar{border-radius:12px;background-color:var(--accent);background-position:center;background-size:cover;color:var(--accent-ink);border:0}
 @media (max-width:899px){
   body.skin-lousa :is(.mbar,.hello){background:transparent!important;border:0!important;border-bottom:2px dashed var(--chalk)!important;border-radius:0!important;box-shadow:none!important;
     color:var(--text)!important;padding:calc(var(--safe-top) + 16px) 16px 12px!important;min-height:0;margin-bottom:12px!important;text-shadow:none!important}
