@@ -1,4 +1,4 @@
-/* abills — app pessoal de controle financeiro (PWA, dados salvos no aparelho) */
+/* Hankx — app pessoal de controle financeiro (PWA, dados salvos no aparelho) */
 'use strict';
 
 /* ======================= Utilidades ======================= */
@@ -630,22 +630,22 @@ function scrGraficosMob() {
 }
 
 /* ---------- Ajustes ---------- */
-const SKINS = [['padrao', '⚙️', 'Padrão', 'Tema padrão'], ['feminino', '🌸', 'Feminino', 'Tons de rosa'], ['minimal', '⬜', 'Minimal', 'Clean & moderno'], ['magico', '✨', 'Mágico', 'Azul royal, roxo e dourado'], ['uniao', '🌍', 'União dos Povos', 'Planeta Terra'], ['estiloso', '💜', 'Estiloso', 'Claro, roxo e cartões brancos'], ['ios', '📱', 'Elegante', 'Limpo e arredondado'], ['office', '📊', 'Executivo', 'Sóbrio, estilo planilha'], ['material', '🔵', 'Moderno', 'Cores suaves e formas amplas'], ['papel', '📜', 'Papel', 'Amarelado, cor de papel']];
+const SKINS = [['padrao', '⚙️', 'Padrão', 'Tema padrão'], ['feminino', '🌸', 'Feminino', 'Tons de rosa'], ['minimal', '⬜', 'Minimal', 'Clean & moderno'], ['magico', '✨', 'Mágico', 'Azul royal, roxo e dourado'], ['uniao', '🌍', 'União dos Povos', 'Planeta Terra'], ['estiloso', '💜', 'Estiloso', 'Claro, roxo e cartões brancos'], ['ios', '📱', 'Elegante', 'Limpo e arredondado'], ['office', '📊', 'Executivo', 'Sóbrio, estilo planilha'], ['material', '🔵', 'Moderno', 'Cores suaves e formas amplas'], ['papel', '📝', 'Papel & Giz', 'Papel bege e marrom, lousa no escuro'], ['lousa', '🖍️', 'Lousa', 'Quadro negro com giz e cores vivas']];
 function li(act, icon, title, sub, cls = '', extra = '') {
   return `<button class="li ${cls}" data-act="${act}" ${extra}>${I(icon)}<span class="tx2"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${cls ? '' : I('right')}</button>`;
 }
 function scrAjustes() {
   const st = S.settings;
   return `<div class="titlebar"><div><h1 style="margin-bottom:4px">Ajustes</h1><div class="muted" style="font-size:14px">${esc(S.profile.email || 'Seus dados ficam salvos neste aparelho')}</div></div>
-  <img src="icons/logo.png?v=6" alt="abills" style="width:44px;height:44px;border-radius:12px"></div>
+  <img src="icons/logo.png?v=8" alt="Hankx" style="width:44px;height:44px;border-radius:12px"></div>
   <div class="split even"><div class="col">
   <div class="sect">APARÊNCIA</div>
   <div class="card"><div class="muted" style="margin-bottom:10px">Tema <small class="tdev">${isDesk() ? '💻 vale só para o computador' : '📱 vale só para o celular'}</small></div>
-    <div class="opts">${[['light', 'sun', 'Claro'], ['dark', 'moon', 'Escuro'], ['auto', 'phone', 'Auto']].map(([v, ic, l]) => `<button class="opt ${st[TK()[1]] === v ? 'on' : ''}" data-act="theme" data-v="${v}"><span class="e accent" style="color:${st.theme === v ? 'var(--accent)' : 'var(--muted)'}">${I(ic)}</span><b>${l}</b></button>`).join('')}</div>
+    ${st[TK()[0]] === 'lousa' ? '<div class="muted" style="font-size:12.5px;margin:-4px 0 10px">O tema Lousa é sempre escuro.</div>' : ''}<div class="opts">${[['light', 'sun', 'Claro'], ['dark', 'moon', 'Escuro'], ['auto', 'phone', 'Auto']].map(([v, ic, l]) => `<button class="opt ${st[TK()[1]] === v ? 'on' : ''}" data-act="theme" data-v="${v}"><span class="e accent" style="color:${st.theme === v ? 'var(--accent)' : 'var(--muted)'}">${I(ic)}</span><b>${l}</b></button>`).join('')}</div>
     <div class="muted" style="margin:16px 0 10px">Perfil de Interface</div>
     <div class="opts">${SKINS.map(([v, e, l, s]) => `<button class="opt ${st[TK()[0]] === v ? 'on' : ''}" data-act="skin" data-v="${v}"><span class="e">${e}</span><b>${l}</b><small>${s}</small></button>`).join('')}</div></div>
   <div class="sect">PERFIL</div>
-  <div class="list">${li('go', 'user', 'Meu Perfil', '', '', 'data-sub="perfil"')}${CLOUD_ON ? li('premium', 'star', 'abills Premium', premiumLabel()) : ''}</div>
+  <div class="list">${li('go', 'user', 'Meu Perfil', '', '', 'data-sub="perfil"')}${CLOUD_ON ? li('premium', 'star', 'Hankx Premium', premiumLabel()) : ''}</div>
   ${isAdmin() ? `<div class="sect">ADMINISTRADOR</div><div class="list">${li('go', 'shield', 'Painel do administrador', 'Usuários, assinantes, receita e acessos de cortesia', '', 'data-sub="admin"')}</div>` : ''}
   <div class="sect">FERRAMENTAS</div>
   <div class="list">${li('go', 'spark', 'Orientação', 'O que pagar primeiro', '', 'data-sub="orientacao"')}${li('go', 'calc', 'Empréstimos', 'Simular parcelas e gerar lançamentos', '', 'data-sub="emprestimos"')}</div>
@@ -658,11 +658,11 @@ function scrAjustes() {
   ${li('rep-excel', 'sheet', 'Exportar para Excel', 'Receitas e despesas por categoria e mês, com saldo do mês e acumulado (.xlsx)', 'c-green')}
   ${li('rep-csv', 'chart', 'Exportar Fluxo de Caixa Diário', 'Lista diária de entradas, saídas e saldo acumulado (.csv)', 'c-blue')}</div>
   <div class="sect">DADOS</div>
-  <div class="list"><button class="li" data-act="go" data-sub="sync">${I('ul')}<span class="tx2"><b>${CLOUD_ON ? 'Minha conta e nuvem' : 'Dados deste aparelho'}</b><small data-synclabel>${esc(syncLabel())}</small></span>${I('right')}</button>${li('backup', 'dl', 'Fazer backup', 'Gera arquivo .json para salvar no dispositivo', 'c-blue')}${li('restore', 'ul', 'Restaurar backup', 'Importar arquivo .json de backup', 'c-blue')}${li('clear', 'trash', 'Limpar dados', 'Apaga todos os lançamentos e reseta saldo', 'c-red')}</div>
+  <div class="list"><button class="li" data-act="go" data-sub="sync">${I('ul')}<span class="tx2"><b>${CLOUD_ON ? 'Minha conta e nuvem' : 'Dados deste aparelho'}</b><small data-synclabel>${esc(syncLabel())}</small></span>${I('right')}</button>${IS_NATIVE && !isPremium() ? li('ad-privacy', 'shield', 'Privacidade de anúncios', 'Rever sua escolha sobre anúncios personalizados', 'c-blue') : ''}${li('backup', 'dl', 'Fazer backup', 'Gera arquivo .json para salvar no dispositivo', 'c-blue')}${li('restore', 'ul', 'Restaurar backup', 'Importar arquivo .json de backup', 'c-blue')}${li('clear', 'trash', 'Limpar dados', 'Apaga todos os lançamentos e reseta saldo', 'c-red')}</div>
   <div class="sect">CONTA</div>
   <div class="list">${CLOUD_ON ? li('go', 'user', esc(CL.session?.user?.email || 'Minha conta'), 'Dados salvos na nuvem', '', 'data-sub="sync"') : ''}${li('logout', 'lock', 'Sair', 'Pede login e senha de novo para abrir', 'c-red')}</div>
   </div></div>
-  <p class="muted small" style="text-align:center;margin-top:24px">abills · ${CLOUD_ON ? 'dados salvos na nuvem com segurança' : 'dados salvos só neste aparelho'} · <a class="muted" href="../privacidade.html">Privacidade</a> · <a class="muted" href="../termos.html">Termos</a>.</p>`;
+  <p class="muted small" style="text-align:center;margin-top:24px">Hankx · ${CLOUD_ON ? 'dados salvos na nuvem com segurança' : 'dados salvos só neste aparelho'} · <a class="muted" href="../privacidade.html">Privacidade</a> · <a class="muted" href="../termos.html">Termos</a>.</p>`;
 }
 function backHead(title, right = '') {
   return `<button class="back" data-act="back">${I('left')} Ajustes</button><div class="titlebar"><h1>${title}</h1>${right}</div>`;
@@ -815,7 +815,8 @@ const sb = CLOUD_ON ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabase
 const CL = { session: null, profile: null, busy: false, err: '', timer: null, ready: false, last: 0, dirty: false, recovery: false };
 // origem do app Android: ?src=apk (baixado do site) ou ?src=play (Google Play). A assinatura é cobrada só pela Google Play.
 const APP_SRC = (() => { try { const m = location.search.match(/[?&]src=(apk|play)\b/); if (m) localStorage.setItem('hankx-src', m[1]); return localStorage.getItem('hankx-src') || ''; } catch (e) { return ''; } })();
-const IS_TWA = (() => {
+const IS_NATIVE = !!(window.HX_NATIVE && window.HX_NATIVE.is); // app Android nativo (Capacitor): anúncios + Google Play
+const IS_TWA = IS_NATIVE || (() => {
   const q = location.search;
   if (/[?&]src=apk\b/.test(q)) { try { sessionStorage.removeItem('hankx-twa'); } catch (e) {} return false; }
   const play = /[?&]src=play\b/.test(q);
@@ -869,14 +870,14 @@ function paywall(reason = '') {
   const paid = isPaid(), d = trialDaysLeft();
   const perks = ['Lançamentos ilimitados (no grátis: 2 receitas e 5 despesas por mês)', 'Gráficos completos: projeção, categorias e ranking', 'Relatórios em Excel, PDF e CSV', 'Controle de dívidas e simulador de empréstimos', 'Orientação do que pagar primeiro', 'Várias contas e cartões', 'Todos os temas e perfis de interface'];
   openModal(`<div class="pw">
-    <div class="pw-h"><img src="icons/logo.png?v=6" alt=""><div><b>abills Premium</b><small>${paid ? premiumLabel() : d ? `Seu teste grátis termina em ${d} dia${d > 1 ? 's' : ''}` : 'Seu teste grátis terminou'}</small></div></div>
+    <div class="pw-h"><img src="icons/logo.png?v=8" alt=""><div><b>Hankx Premium</b><small>${paid ? premiumLabel() : d ? `Seu teste grátis termina em ${d} dia${d > 1 ? 's' : ''}` : 'Seu teste grátis terminou'}</small></div></div>
     ${reason ? `<p class="pw-r">${I('lock')} <span><b>${esc(reason)}</b> faz parte do Premium.</span></p>` : ''}
     <ul class="pw-l">${perks.map(x => `<li>${I('check')}<span>${x}</span></li>`).join('')}</ul>
     ${paid ? `<p class="muted small">${isLifetime() || CL.profile.plan === 'cortesia' ? 'Seu acesso Premium já está garantido. Obrigado!' : 'Para cancelar ou mudar o plano: Play Store → Pagamentos e assinaturas → Assinaturas. O Premium continua até o fim do período pago.'}</p>`
       : `<div class="pw-plans"><button type="button" class="pw-p" data-plan="mensal"><b>Mensal</b><strong>R$ 9,90<small>/mês</small></strong><small>cancele quando quiser</small></button>
       <button type="button" class="pw-p on" data-plan="anual"><span class="pw-tag">mais vantajoso</span><b>Anual</b><strong>R$ 89,90<small>/ano</small></strong><small>R$ 7,49 por mês</small></button></div>
       <button class="btn primary" id="pwgo">${IS_TWA ? 'Assinar Premium' : 'Assinar pelo Google Play'}</button>
-      <p class="muted small" style="text-align:center;margin:10px 0 0">${IS_TWA ? 'Pagamento seguro pelo Google Play. Mensal e anual renovam automaticamente; cancele quando quiser na Play Store.' : 'A assinatura é feita pelo app abills na Google Play e libera o Premium nesta conta em todos os aparelhos, inclusive no computador. Mensal e anual renovam automaticamente; cancele quando quiser na Play Store.'}</p>`}
+      <p class="muted small" style="text-align:center;margin:10px 0 0">${IS_TWA ? 'Pagamento seguro pelo Google Play. Mensal e anual renovam automaticamente; cancele quando quiser na Play Store.' : 'A assinatura é feita pelo app Hankx na Google Play e libera o Premium nesta conta em todos os aparelhos, inclusive no computador. Mensal e anual renovam automaticamente; cancele quando quiser na Play Store.'}</p>`}
   </div>`);
   let plan = 'anual';
   $$('.pw-p').forEach(b => b.addEventListener('click', () => { plan = b.dataset.plan; $$('.pw-p').forEach(x => x.classList.toggle('on', x === b)); }));
@@ -891,7 +892,29 @@ async function subscribe(plan) {
   const reset = () => { btn.disabled = false; btn.textContent = 'Assinar Premium'; };
   try { await playBuy(plan); } catch (e) { if (e.name !== 'AbortError') toast(e.message); reset(); }
 }
+async function nativeBuy(plan) {
+  const sku = (CFG.playSkus || {})[plan], B = HX_NATIVE.buy;
+  let prods;
+  try { prods = (await B.getProducts({ productIdentifiers: [sku], productType: 'subs' })).products || []; }
+  catch (e) { throw new Error('Não foi possível acessar o Google Play (' + (e.message || e) + ').'); }
+  const p = prods.find(x => x.planIdentifier === sku) || prods[0];
+  if (!p) throw new Error('Plano não encontrado no Google Play (' + sku + ').');
+  let tx;
+  try { tx = await B.purchaseProduct({ productIdentifier: sku, planIdentifier: p.identifier, productType: 'subs' }); }
+  catch (e) { const m = String(e.message || e); if (/cancel/i.test(m)) { const x = new Error(m); x.name = 'AbortError'; throw x; } throw new Error(m); }
+  const { data, error } = await sb.functions.invoke('play-verify', { body: { purchaseToken: tx.purchaseToken, sku } });
+  if (error || !data?.active) throw new Error('Não foi possível confirmar a compra. Feche e abra o app para tentar de novo.');
+  await cloudLoadProfile(); closeModal(); applyTheme(); render(); toast('Premium ativado! 🎉');
+}
+async function nativeRestore() {
+  try {
+    const list = (await HX_NATIVE.buy.getPurchases({ productType: 'subs' })).purchases || [];
+    for (const p of list) if (p.purchaseToken) await sb.functions.invoke('play-verify', { body: { purchaseToken: p.purchaseToken, sku: p.productIdentifier } });
+    if (list.length) { await cloudLoadProfile(); applyTheme(); render(); }
+  } catch (e) { /* sem compras */ }
+}
 async function playBuy(plan) {
+  if (IS_NATIVE) return nativeBuy(plan);
   const PLAY = 'https://play.google.com/billing';
   if (!('getDigitalGoodsService' in window)) throw new Error('Pagamento pelo Google Play indisponível. Atualize o Chrome e o app pela Play Store.');
   const sku = (CFG.playSkus || {})[plan];
@@ -908,6 +931,7 @@ async function playBuy(plan) {
   await cloudLoadProfile(); closeModal(); applyTheme(); render(); toast('Premium ativado! 🎉');
 }
 async function playRestore() {
+  if (IS_NATIVE) return nativeRestore();
   try {
     if (!('getDigitalGoodsService' in window)) return;
     const service = await window.getDigitalGoodsService('https://play.google.com/billing');
@@ -1028,7 +1052,7 @@ function showAuth(mode = 'entrar', msg = '', ok = '') {
   $('#tabbar').innerHTML = ''; $('#fab').classList.add('hide'); document.body.classList.remove('logged');
   const T = { entrar: 'Entrar', criar: 'Criar conta', esqueci: 'Recuperar senha', nova: 'Criar nova senha' }[mode];
   $('#main').innerHTML = `<div class="loginwrap" style="min-height:82vh;display:flex;flex-direction:column;justify-content:center">
-  <div style="text-align:center;margin-bottom:22px"><h1 style="margin:0 0 6px"><img class="wmark" src="icons/wordmark.png?v=1" alt="abills" style="width:190px;height:auto;display:block;margin:0 auto"></h1><p class="muted" style="margin:0">${mode === 'criar' ? '7 dias de Premium grátis, sem cartão' : 'Seu dinheiro organizado em todos os aparelhos'}</p></div>
+  <div style="text-align:center;margin-bottom:22px"><h1 style="margin:0 0 6px"><img class="wmark" src="icons/wordmark.png?v=3" alt="Hankx" style="width:150px;height:auto;display:block;margin:0 auto"></h1><p class="muted" style="margin:0">${mode === 'criar' ? '7 dias de Premium grátis, sem cartão' : 'Seu dinheiro organizado em todos os aparelhos'}</p></div>
   ${mode === 'entrar' || mode === 'criar' ? `<div class="seg" style="margin-bottom:12px"><button class="${mode === 'entrar' ? 'on' : ''}" data-auth="entrar">Entrar</button><button class="${mode === 'criar' ? 'on' : ''}" data-auth="criar">Criar conta</button></div>` : ''}
   <form id="authf" class="card" autocomplete="on"><h3 style="margin:0 0 12px">${T}</h3>
   ${mode === 'criar' ? `<label class="f"><span>Seu nome</span><input class="in" name="name" autocomplete="name" required></label>` : ''}
@@ -1040,7 +1064,7 @@ function showAuth(mode = 'entrar', msg = '', ok = '') {
   ${mode === 'esqueci' ? `<button type="button" class="lnk" data-auth="entrar" style="display:block;margin:12px auto 0">Voltar para entrar</button>` : ''}
   ${mode === 'criar' ? `<p class="muted small" style="margin:12px 0 0">Ao criar a conta você concorda com os <a href="../termos.html" class="accent">Termos de uso</a> e a <a href="../privacidade.html" class="accent">Política de privacidade</a>.</p>` : ''}
   </form>
-  <p style="text-align:center;margin-top:16px"><a href="../" class="muted small">← Conhecer o abills</a></p></div>`;
+  <p style="text-align:center;margin-top:16px"><a href="../" class="muted small">← Conhecer o Hankx</a></p></div>`;
   $$('[data-auth]').forEach(b => b.addEventListener('click', () => showAuth(b.dataset.auth)));
   $('#authf').addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target, btn = f.querySelector('.btn.primary'); btn.disabled = true; btn.textContent = 'Aguarde…';
@@ -1105,7 +1129,7 @@ const isDemoAcc = () => DEMO_EMAILS.includes((CL.session?.user?.email || '').toL
 function demoData() {
   const d = defaults(), C = n => (d.categories.find(c => c.name === n) || d.categories[0]).id;
   d.profile = { name: 'Ana Demonstração', email: CL.session?.user?.email || DEMO_EMAIL, birth: '', cep: '', city: 'São Paulo', uf: 'SP', photo: '' };
-  d.settings = { theme: 'light', skin: 'padrao', themeD: 'light', skinD: 'padrao' };
+  d.settings = { theme: 'dark', skin: 'padrao', themeD: 'dark', skinD: 'padrao' };
   const nu = 'acc_demo_nu', it = 'acc_demo_it', cc = 'acc_demo_cc';
   d.accounts = [
     { id: nu, name: 'Nubank', bankName: 'Nubank', logo: 'nubank.com.br', kind: 'conta', type: 'Conta corrente', agency: '0001', number: '98765-4', initial: 1850, color: '#820ad1', isDefault: true },
@@ -1165,7 +1189,7 @@ function showLogin(msg = '') {
   if (CLOUD_ON) return showAuth('entrar', msg);
   $('#tabbar').innerHTML = ''; $('#fab').classList.add('hide');
   $('#main').innerHTML = `<div class="loginwrap" style="min-height:80vh;display:flex;flex-direction:column;justify-content:center">
-  <div style="text-align:center;margin-bottom:28px"><h1 style="margin:0 0 6px"><img class="wmark" src="icons/wordmark.png?v=1" alt="abills" style="width:200px;height:auto;display:block;margin:0 auto"></h1><p class="muted" style="margin:0">Entre para acessar</p></div>
+  <div style="text-align:center;margin-bottom:28px"><h1 style="margin:0 0 6px"><img class="wmark" src="icons/wordmark.png?v=3" alt="Hankx" style="width:150px;height:auto;display:block;margin:0 auto"></h1><p class="muted" style="margin:0">Entre para acessar</p></div>
   <form id="loginf" class="card" autocomplete="on">
   <label class="f"><span>Login</span><input class="in" name="user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
   <label class="f"><span>Senha</span><input class="in" name="pass" type="password" inputmode="numeric" autocomplete="current-password" required></label>
@@ -1433,10 +1457,10 @@ function applyTheme() {
   if (st.skin === 'masculino') { st.skin = 'padrao'; st0[kS] = 'padrao'; } // tema Masculino removido
   if (['bissexual', 'hetero', 'lesbica', 'diversidade', 'alegria'].includes(st.skin)) st.skin = 'magico';
   if (st.deskTheme === 'mobills') { st0.skinD = 'estiloso'; st0.deskTheme = 'app'; if (kS === 'skinD') st.skin = 'estiloso'; } // antigo "visual no notebook"
-  const dark = st.skin === 'papel' ? false : st.theme === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : st.theme === 'dark'; // Papel é sempre claro
+  const dark = st.theme === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : st.theme === 'dark';
   const mob = st.skin === 'estiloso' && isPremium();
-  const skin0 = st.skin; if (!isPremium() && st.skin !== 'papel') st.skin = 'padrao';
-  b.className = mob ? 'light skin-mobills' :  (dark || st.skin === 'dos' ? '' : 'light ') + 'skin-' + st.skin;
+  const skin0 = st.skin; if (!isPremium()) st.skin = 'padrao';
+  b.className = mob ? 'light skin-mobills' :  (dark || st.skin === 'dos' || st.skin === 'lousa' ? '' : 'light ') + 'skin-' + st.skin;
   if (typeof isLogged === 'function') { b.classList.toggle('logged', isLogged()); b.classList.toggle('desk', isDesk()); }
   st.skin = skin0; st0[kS] = st.skin;
   const meta = $('meta[name=theme-color]'); if (meta) meta.content = getComputedStyle(b).getPropertyValue('--bg2').trim() || '#12161f';
@@ -1454,7 +1478,7 @@ function render(keepScroll = true) {
   document.body.classList.toggle('desk', isDesk());
   $('#main').innerHTML = isDesk() ? deskTop() + `<div class="scr">${h}</div>` : mobBar() + `<div class="scr-m">${h}</div>`;
   if (!isDesk()) { const r = $('#main .mbar-r'); if (r) $$('#main .scr-m .titlebar').forEach(tb => $$(':scope > .ib, :scope > img', tb).forEach(x => r.appendChild(x))); }
-  $('#tabbar').innerHTML = `<div class="brand"><img class="wmark" src="icons/wordmark.png?v=1" alt="abills"></div><button class="snew" data-act="new-tx">${I('plus')} Novo lançamento</button>` + TABS.map(([k, ic, l]) => {
+  $('#tabbar').innerHTML = `<div class="brand"><img class="wmark" src="icons/wordmark.png?v=3" alt="Hankx"></div><button class="snew" data-act="new-tx">${I('plus')} Novo lançamento</button>` + TABS.map(([k, ic, l]) => {
     const isX = V.tab === 'ajustes' && DX.some(d => d[0] === V.sub);
     const b = `<button class="${V.tab === k && !(k === 'ajustes' && isX) ? 'on' : ''}" data-act="tab" data-v="${k}">${I(ic)}<span>${l}</span></button>`;
     return k === 'ajustes' ? `<div class="dxl">FERRAMENTAS</div>` + DX.map(([s, i2, l2]) => `<button class="dx ${V.tab === 'ajustes' && V.sub === s ? 'on' : ''}" data-act="go" data-sub="${s}">${I(i2)}<span>${l2}</span></button>`).join('') + b : b; }).join('')
@@ -1463,6 +1487,7 @@ function render(keepScroll = true) {
   $('#fab').classList.toggle('hide', !isLogged() || V.tab === 'ajustes' || V.tab === 'graficos');
   if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
   if (V.searching) { const q = $('#q'); if (q && document.activeElement !== q && V.focusQ) { q.focus(); V.focusQ = false; } }
+  if (IS_NATIVE) HX_NATIVE.syncAds(CLOUD_ON && isLogged() && !isPremium() && !isAdmin()); // anúncios só no plano grátis
 }
 
 /* ======================= Modal / toast ======================= */
@@ -1603,7 +1628,7 @@ function txForm(t) {
         }
       }
     }
-    save(); closeModal(); render(); toast('Salvo');
+    save(); closeModal(); render(); toast('Salvo'); if (IS_NATIVE) HX_NATIVE.tick();
   });
 }
 async function cancelTx(id, on) {
@@ -1865,7 +1890,7 @@ async function repExcel() {
   for (const w of [w1, w2]) for (const k of Object.keys(w)) if (k[0] !== '!' && typeof w[k].v === 'number') w[k].z = '#,##0.00';
   X.utils.book_append_sheet(wb, w1, 'Por categoria'); X.utils.book_append_sheet(wb, w2, 'Lançamentos');
   const out = X.write(wb, { bookType: 'xlsx', type: 'array' });
-  saveFile(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `abills-financas-${Y}.xlsx`);
+  saveFile(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `hankx-financas-${Y}.xlsx`);
 }
 async function repCsv() {
   const Y = await pickYear('Fluxo de Caixa Diário'); if (!Y) return;
@@ -1979,7 +2004,8 @@ document.addEventListener('click', async e => {
     case 'rep-pdf': if (needPremium('Relatórios em Excel, PDF e CSV')) break; repPdf(); break;
     case 'rep-excel': if (needPremium('Relatórios em Excel, PDF e CSV')) break; repExcel(); break;
     case 'rep-csv': if (needPremium('Relatórios em Excel, PDF e CSV')) break; repCsv(); break;
-    case 'backup': saveFile(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), `abills-backup-${T0}.json`); toast('Backup gerado'); break;
+    case 'ad-privacy': HX_NATIVE.privacy(); break;
+    case 'backup': saveFile(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), `hankx-backup-${T0}.json`); toast('Backup gerado'); break;
     case 'restore': {
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
       inp.onchange = async () => {
