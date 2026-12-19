@@ -261,6 +261,7 @@ function scrInicio() {
   const rec = sumType(list, 'receita'), desp = sumType(list, 'despesa'), per = r2(rec - desp);
   const acum = acumAte(V.mode === 'todos' && b > T0 ? '9999-12-31' : b, false);
   const conta = saldoAtual(), dia = balanceAt(T0);
+  const perSaldo = r2(conta + per); // saldo do período = saldo em conta + (receitas − despesas do período)
   const pct = rec > 0 ? Math.max(0, Math.min(1, per / rec)) : 0;
   const C = 2 * Math.PI * 50;
   const p = S.profile, nm = (p.name || 'você').toUpperCase();
@@ -284,7 +285,7 @@ function scrInicio() {
       ${(() => { const A = V.acc !== 'all' && acc(V.acc); if (!A) return ''; return `<div class="accinfo"><b>${esc(A.kind === 'cartao' ? 'Cartão' : A.type || 'Conta corrente')}</b>${A.agency ? `<span>Ag. ${esc(A.agency)}</span>` : ''}${A.number ? `<span>${A.kind === 'cartao' ? 'Final' : 'Conta'} ${esc(A.number)}</span>` : ''}</div>`; })()}
     </div>
     <div class="hr" style="margin:14px 0 10px"></div>
-    <div class="between"><div><div class="lbl">Saldo do período</div><b class="${per >= 0 ? 'green' : 'red'}" style="font-size:15px">${brl(per)}</b></div>
+    <div class="between"><div><div class="lbl">Saldo do período</div><b class="${perSaldo >= 0 ? 'green' : 'red'}" style="font-size:15px">${brl(perSaldo)}</b></div>
     <div style="text-align:right"><div class="lbl">Saldo do dia</div><b class="${dia >= 0 ? 'green' : 'red'}" style="font-size:15px">${brl(dia)}</b></div></div>
     <div class="rd2"><div class="rdbox r"><span class="green">Receitas</span><b class="green">${brl(rec)}</b></div><div class="rdbox d"><span class="red">Despesas</span><b class="red">${brl(desp)}</b></div></div>
   </div>
