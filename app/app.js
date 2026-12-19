@@ -259,7 +259,7 @@ function scrInicio() {
   const [a, b] = range();
   const list = txIn(a, b);
   const rec = sumType(list, 'receita'), desp = sumType(list, 'despesa'), per = r2(rec - desp);
-  const acum = acumAte(V.mode === 'todos' && b > T0 ? '9999-12-31' : b, V.status === 'realizados');
+  const acum = acumAte(V.mode === 'todos' && b > T0 ? '9999-12-31' : b, false);
   const conta = saldoAtual(), dia = balanceAt(T0);
   const pct = rec > 0 ? Math.max(0, Math.min(1, per / rec)) : 0;
   const C = 2 * Math.PI * 50;
@@ -273,7 +273,6 @@ function scrInicio() {
   ${accChips()}
   ${seg('mode', [['mensal', 'Mensal'], ['anual', 'Anual'], ['periodo', 'Período']], V.mode)}
   ${periodNav()}
-  ${pills('status', [['todos', 'Todos'], ['pendentes', 'Pendentes'], ['realizados', 'Realizados']], V.status, 'plain')}
   <div class="split"><div class="col">
   <div class="card">
     <div class="summary">
@@ -328,7 +327,6 @@ function scrCalendario() {
   ${accChips()}
   <div class="calbar">
     ${seg('type', [['todos', 'Todos'], ['receita', 'Receita'], ['despesa', 'Despesa']], V.type)}
-    ${seg('status', [['todos', 'Todos'], ['pendentes', 'Pend.'], ['realizados', 'Real.']], V.status)}
     ${seg('calView', [['fluxo', I('bars') + ' Fluxo'], ['saldo', I('trend') + ' Saldo']], V.calView)}
   </div>
   <div class="split cal-split"><div class="col">
@@ -353,7 +351,6 @@ function scrTransacoes() {
   ${seg('mode', [['mensal', 'Mensal'], ['anual', 'Anual'], ['todos', 'Todos'], ['periodo', 'Período']], V.mode)}
   ${periodNav()}
   ${accChips()}
-  ${pills('status', [['todos', 'Todos'], ['pendentes', 'Pendentes'], ['realizados', 'Realizados'], ['cancelados', 'Cancelados']], V.status, 'plain')}
   ${three(rec, desp, r2(rec - desp))}
   ${seg('type', [['todos', 'Todos'], ['receita', 'Receita', 'rec'], ['despesa', 'Despesa', 'desp']], V.type)}
   <div class="between" style="margin:14px 0 4px"><span class="muted">${list.length} transações</span>${sortBar()}</div>
@@ -1279,7 +1276,7 @@ function deskToolbar(o = {}) {
   const st = o.status || [['todos', 'Todos'], ['pendentes', 'Pendentes'], ['realizados', 'Realizados']];
   return `<div class="toolbar">${o.search ? `<div class="dsearch">${I('search')}<input id="q" placeholder="Buscar descrição, categoria, nota…" value="${esc(V.q)}" data-inp="q"></div>` : ''}
   ${accs}<div class="dseg">${modes.map(([v, l]) => `<button class="${V.mode === v ? 'on' : ''}" data-act="set" data-k="mode" data-v="${v}">${l}</button>`).join('')}</div>${nav}
-  <span class="grow"></span><div class="dseg">${st.map(([v, l]) => `<button class="${V.status === v ? 'on' : ''}" data-act="set" data-k="status" data-v="${v}">${l}</button>`).join('')}</div>
+  <span class="grow"></span>
   ${o.type ? `<div class="dseg">${[['todos', 'Todos'], ['receita', 'Receitas'], ['despesa', 'Despesas']].map(([v, l]) => `<button class="${V.type === v ? 'on' : ''}" data-act="set" data-k="type" data-v="${v}">${l}</button>`).join('')}</div>` : ''}</div>`;
 }
 function kpi(label, val, cls = '', sub = '', ic = '') {
@@ -1310,7 +1307,7 @@ function scrInicioDesk() {
   const [a, b] = range();
   const list = txIn(a, b);
   const rec = sumType(list, 'receita'), desp = sumType(list, 'despesa');
-  const acum = acumAte(b, V.status === 'realizados'), conta = saldoAtual();
+  const acum = acumAte(b, false), conta = saldoAtual();
   const recP = sumType(list.filter(t => t.paid), 'receita'), despP = sumType(list.filter(t => t.paid), 'despesa');
   const cards = S.accounts.filter(x => x.kind === 'cartao');
   const cardOpen = r2(LIVE().filter(t => cards.some(c => c.id === t.accountId) && !t.paid && t.type === 'despesa').reduce((s2, t) => s2 + +t.amount, 0));
