@@ -1904,6 +1904,40 @@ async function repCsv() {
 }
 
 /* ======================= Perfil ======================= */
+function cropPhoto(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const mk = deg => { const c = document.createElement('canvas'), q = deg % 180 !== 0; c.width = q ? img.height : img.width; c.height = q ? img.width : img.height; const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(img, -img.width / 2, -img.height / 2); return c; };
+      let deg = 0, src = mk(0), zoom = 1, cx = src.width / 2, cy = src.height / 2;
+      const P = 280;
+      openModal(`<h3>Enquadrar foto</h3><p class="muted small" style="margin:-6px 0 12px">Arraste a foto para posicionar e use o zoom para ajustar.</p>
+      <div style="display:flex;justify-content:center"><div id="crW" style="position:relative;width:${P}px;height:${P}px;border-radius:18px;overflow:hidden;touch-action:none;cursor:grab;background:#000"><canvas id="crC" width="${P * 2}" height="${P * 2}" style="width:${P}px;height:${P}px;display:block"></canvas>
+      <div style="position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 400px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.85)"></div></div></div>
+      <div style="display:flex;align-items:center;gap:12px;margin:16px 4px 4px"><span class="muted small">Zoom</span><input type="range" id="crZ" min="1" max="4" step="0.01" value="1" style="flex:1"><button type="button" class="btn" id="crR" style="width:auto;padding:8px 14px" aria-label="Girar">↻</button></div>
+      <div class="acts" style="margin-top:14px"><button type="button" class="btn" id="crX">Cancelar</button><button type="button" class="btn primary" id="crOk">Usar foto</button></div>`);
+      const cv = $('#crC'), ctx = cv.getContext('2d');
+      const side = () => Math.min(src.width, src.height) / zoom;
+      const clamp = () => { const h = side() / 2; cx = Math.min(Math.max(cx, h), src.width - h); cy = Math.min(Math.max(cy, h), src.height - h); };
+      const paint = (c, S) => { clamp(); const sd = side(); c.clearRect(0, 0, S, S); c.drawImage(src, cx - sd / 2, cy - sd / 2, sd, sd, 0, 0, S, S); };
+      const draw = () => paint(ctx, P * 2);
+      draw();
+      let drag = null; const w = $('#crW');
+      w.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; w.setPointerCapture(e.pointerId); w.style.cursor = 'grabbing'; });
+      w.addEventListener('pointermove', e => { if (!drag) return; const k = side() / P; cx -= (e.clientX - drag.x) * k; cy -= (e.clientY - drag.y) * k; drag = { x: e.clientX, y: e.clientY }; draw(); });
+      const up = () => { drag = null; w.style.cursor = 'grab'; };
+      w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
+      w.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.min(4, Math.max(1, zoom - e.deltaY * 0.002)); $('#crZ').value = zoom; draw(); }, { passive: false });
+      $('#crZ').addEventListener('input', e => { zoom = +e.target.value; draw(); });
+      $('#crR').addEventListener('click', () => { deg = (deg + 90) % 360; src = mk(deg); cx = src.width / 2; cy = src.height / 2; draw(); });
+      $('#crX').addEventListener('click', () => { closeModal(); res(null); });
+      $('#crOk').addEventListener('click', () => { const o = document.createElement('canvas'); o.width = o.height = 320; paint(o.getContext('2d'), 320); closeModal(); res(o.toDataURL('image/jpeg', 0.85)); });
+    };
+    img.src = url;
+  });
+}
 function resizeImage(file) {
   return new Promise((res, rej) => {
     const img = new Image(); img.onload = () => {
@@ -2028,7 +2062,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.dataset.chg) { V[el.dataset.chg] = el.value; render(); }
-  if (el.id === 'photo' && el.files[0]) { try { readProfileForm(); S.profile.photo = await resizeImage(el.files[0]); save(); render(); } catch (err) { toast('Imagem inválida'); } }
+  if (el.id === 'photo' && el.files[0]) { try { readProfileForm(); const f = el.files[0]; el.value = ''; const ph = await cropPhoto(f); if (ph) { S.profile.photo = ph; save(); render(); } } catch (err) { toast('Imagem inválida'); } }
   if (el.id === 'pCep') cepLookup(el.value);
 });
 document.addEventListener('input', e => {
