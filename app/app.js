@@ -237,7 +237,7 @@ function txRow(t, o = {}) {
     <div class="txm"><div class="ticon">${c ? c.icon : I(t.type === 'receita' ? 'cash' : 'card')}</div>
     <div class="tinfo"><div class="tname">${esc(name)}${parc}${rep}</div><div class="tsub">${t.canceled ? '<b class="red">CANCELADO</b> · ' : ''}${esc(a?.name || 'Sem conta')}${c && t.desc && t.desc !== c.name ? ' · ' + esc(c.name) : ''}${o.date ? ' · ' + fmtD(t.date) : ''}</div></div>
     <div class="tval">${o.signed ? (t.type === 'despesa' ? '-' : '+') : ''}${brl(t.amount)}</div>
-    ${t.canceled ? `<button class="chk" data-act="uncancel-tx" data-id="${t.id}" aria-label="Reativar" title="Reativar">${I('repeat')}</button>` : `<button class="chk" data-act="toggle-paid" data-id="${t.id}" aria-label="Marcar como pago">${I(t.paid ? 'check' : 'circle')}</button>`}
+    ${t.canceled ? `<button class="chk" data-act="uncancel-tx" data-id="${t.id}" aria-label="Reativar" title="Reativar">${I('repeat')}</button>` : ''}
     <button class="ib" data-act="del-tx" data-id="${t.id}" aria-label="Excluir">${I('trash')}</button></div></div>`;
 }
 function txGrouped(list, opts = {}) {
@@ -1300,7 +1300,7 @@ function txTable(list, o = {}) {
     <td><div class="dname">${esc(t.desc || c?.name || '')}${t.total > 1 ? ` <small class="muted">${t.idx}/${t.total}</small>` : ''}${t.lote ? ' ' + I('repeat') : ''}</div>${t.note ? `<small class="muted">${esc(t.note)}</small>` : ''}</td>
     <td class="nw">${c ? `${c.icon} ${esc(c.name)}` : '<span class="muted">—</span>'}</td>${o.compact ? '' : `<td class="nw">${a?.logo ? `<img class="alogo" src="${logoUrl(a.logo)}" alt="" onerror="this.outerHTML='<span class=adot style=background:${a.color}></span>'">` : `<span class="adot" style="background:${a?.color || '#888'}"></span>`}${esc(a?.name || '—')}</td>`}
     <td>${txStatus(t)}</td><td class="r nw val">${t.type === 'receita' ? '+' : '−'} ${brl(t.amount)}</td>
-    <td class="acts nw">${t.canceled ? `<button class="ib" title="Reativar" data-act="uncancel-tx" data-id="${t.id}">${I('repeat')}</button>` : `<button class="ib ${t.paid ? 'green' : ''}" title="${t.paid ? 'Marcar como pendente' : 'Marcar como pago'}" data-act="toggle-paid" data-id="${t.id}">${I(t.paid ? 'check' : 'circle')}</button>`}<button class="ib" title="Excluir" data-act="del-tx" data-id="${t.id}">${I('trash')}</button></td></tr>`; }).join('')}
+    <td class="acts nw">${t.canceled ? `<button class="ib" title="Reativar" data-act="uncancel-tx" data-id="${t.id}">${I('repeat')}</button>` : ''}<button class="ib" title="Excluir" data-act="del-tx" data-id="${t.id}">${I('trash')}</button></td></tr>`; }).join('')}
   </tbody></table></div>`;
 }
 function scrInicioDesk() {
@@ -1318,7 +1318,7 @@ function scrInicioDesk() {
   const debtOpen = r2(S.debts.reduce((s2, d) => s2 + debtStats(d).rem, 0));
   const shown = sortTx(list.filter(t => V.homeType === 'todos' || t.type === V.homeType));
   const contas = S.accounts.filter(x => x.kind !== 'cartao');
-  const pend = (L, cls) => L.length ? L.slice(0, 6).map(t => `<div class="mrow" data-act="edit-tx" data-id="${t.id}"><span class="mico ${cls}">${cat(t.categoryId)?.icon || I('card')}</span><span class="grow"><b>${esc(t.desc || cat(t.categoryId)?.name || '')}</b><small class="${t.date < T0 ? 'red' : 'muted'}">${t.date < T0 ? 'Atrasada · ' : 'Vence '}${fmtD(t.date)}</small></span><b class="${cls === 'r' ? 'green' : 'red'}">${brl(t.amount)}</b><button class="ib" data-act="toggle-paid" data-id="${t.id}" title="Marcar como ${cls === 'r' ? 'recebido' : 'pago'}">${I('circle')}</button></div>`).join('') : `<div class="mempty">${I('check')}<span>Tudo em dia por aqui</span></div>`;
+  const pend = (L, cls) => L.length ? L.slice(0, 6).map(t => `<div class="mrow" data-act="edit-tx" data-id="${t.id}"><span class="mico ${cls}">${cat(t.categoryId)?.icon || I('card')}</span><span class="grow"><b>${esc(t.desc || cat(t.categoryId)?.name || '')}</b><small class="${t.date < T0 ? 'red' : 'muted'}">${t.date < T0 ? 'Atrasada · ' : 'Vence '}${fmtD(t.date)}</small></span><b class="${cls === 'r' ? 'green' : 'red'}">${brl(t.amount)}</b></div>`).join('') : `<div class="mempty">${I('check')}<span>Tudo em dia por aqui</span></div>`;
   // balanço mensal: mês atual + próximos meses, com a linha do saldo acumulado
   const bal = `<div class="balpills">${pills('balN', [[6, '6 meses'], [12, '12 meses']], V.balN)}</div>${projChart(D, V.balN > 6 ? 640 : 520, 250, 'balsel')}`;
   return `
