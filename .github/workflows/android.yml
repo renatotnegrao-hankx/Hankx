@@ -31,7 +31,12 @@ jobs:
           KS_PASS: ${{ secrets.HANKX_KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then echo "Secrets da chave ausentes: AAB fica sem assinatura."; exit 0; fi
-          echo "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          KS_PASS=$(printf '%s' "$KS_PASS" | tr -d '\r\n'); export KS_PASS
+          B=$(printf '%s' "$KS_B64" | tr -d ' \r\n\t')
+          printf '%s' "$B" | base64 -d > "$RUNNER_TEMP/upload.jks" 2>/dev/null || true
+          # se o texto foi convertido duas vezes (base64 do arquivo .txt), decodifica de novo
+          if head -c 3 "$RUNNER_TEMP/upload.jks" | grep -q '^MII'; then tr -d ' \r\n' < "$RUNNER_TEMP/upload.jks" | base64 -d > "$RUNNER_TEMP/k2" && mv "$RUNNER_TEMP/k2" "$RUNNER_TEMP/upload.jks"; fi
+          echo "Diagnostico: texto B64 com ${#B} caracteres; chave com $(wc -c < "$RUNNER_TEMP/upload.jks") bytes; impressao $(sha256sum "$RUNNER_TEMP/upload.jks" | cut -c1-12); senha com ${#KS_PASS} caracteres"
           VN=$(grep -oP "versionName '\K[^']+" android/app/build.gradle)
           jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/upload.jks" -storepass:env KS_PASS -keypass:env KS_PASS -signedjar "dist/Hankx-$VN-assinado.aab" dist/hankx-unsigned.aab hankx
           jarsigner -verify dist/Hankx-$VN-assinado.aab | tail -1
