@@ -1794,3 +1794,20 @@ body.desk.skin-lousa .tabbar button .ico{width:32px;height:32px}
   body.skin-lousa .tabbar{padding-left:14px;padding-right:14px}
   body.skin-lousa .fab{bottom:calc(86px + var(--safe-bot))}
 }
+
+/* ===== Menu lateral do computador: rola quando não cabe na tela ===== */
+@media (min-width:900px){
+  body .tabbar{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(127,127,127,.35) transparent}
+  body .tabbar>*{flex-shrink:0}
+}
+/* telas mais baixas (notebook): menu mais compacto */
+@media (min-width:900px) and (max-height:860px){
+  body .tabbar{padding-top:14px!important;padding-bottom:14px!important;gap:2px!important}
+  body .tabbar .brand{padding-bottom:10px!important}
+  body .tabbar .brand img.wmark{max-height:72px;max-width:96px}
+  body .tabbar button{padding:8px 12px!important}
+  body.desk .tabbar .snew{margin-bottom:10px;padding:10px}
+  body.desk .tabbar .dxl{padding:8px 14px 2px!important}
+  body.skin-lousa .tabbar button .ico{width:26px;height:26px;padding:4px}
+  body.skin-lousa .tabbar button{padding:6px 12px!important}
+}
