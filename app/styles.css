@@ -1524,7 +1524,8 @@ body.skin-padrao .alert .h{color:var(--orange)}
 /* logo por extenso: azul no claro, branco no escuro */
 .wmark{display:block;height:auto}
 body:not(.light) .wmark{content:url(icons/wordmark-branco.png?v=3)}
-.tabbar .brand .wmark{width:96px;margin:2px 4px 0}
+.tabbar .brand img.wmark{width:auto;height:auto;max-width:132px;max-height:110px;object-fit:contain;border-radius:0;margin:2px auto 0}
+.tabbar .brand:has(.wmark){justify-content:center}
 body.skin-office.desk .tabbar .wmark{content:url(icons/wordmark-branco.png?v=3)}
 
 /* ---------- telas compactas (todos os temas) ---------- */
