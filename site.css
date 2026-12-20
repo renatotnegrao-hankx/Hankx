@@ -38,7 +38,7 @@ section{padding:96px 0}
 /* topo */
 .nav{position:sticky;top:0;z-index:50;background:rgba(11,11,11,.86);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid transparent;transition:.2s}
 .nav.sc{border-color:var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:10px;height:70px}
+.nav .wrap{display:flex;align-items:center;gap:10px;height:92px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;color:var(--tx);text-decoration:none;letter-spacing:-.02em;margin-right:auto}
 .brand img{width:36px;height:36px;border-radius:10px}
 .nav nav{display:flex;gap:4px;margin-right:12px}
@@ -297,6 +297,6 @@ a.gplay{text-decoration:none}
 
 /* logo branco no fundo escuro */
 .wmark{content:url(app/icons/wordmark-branco.png?v=3)}
-.brand .wmark{height:52px;width:auto;aspect-ratio:640/632}
-.foot .brand .wmark{height:64px}
+.brand .wmark{height:78px;width:auto;aspect-ratio:640/632}
+.foot .brand .wmark{height:96px}
 html{color-scheme:dark}
