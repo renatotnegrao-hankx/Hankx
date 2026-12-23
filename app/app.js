@@ -872,8 +872,9 @@ function paywall(reason = '') {
     ${reason ? `<p class="pw-r">${I('lock')} <span><b>${esc(reason)}</b> faz parte do Premium.</span></p>` : ''}
     <ul class="pw-l">${perks.map(x => `<li>${I('check')}<span>${x}</span></li>`).join('')}</ul>
     ${paid ? `<p class="muted small">${isLifetime() || CL.profile.plan === 'cortesia' ? 'Seu acesso Premium já está garantido. Obrigado!' : 'Para cancelar ou mudar o plano: Play Store → Pagamentos e assinaturas → Assinaturas. O Premium continua até o fim do período pago.'}</p>`
-      : `<div class="pw-plans"><button type="button" class="pw-p" data-plan="mensal"><b>Mensal</b><strong>R$ 9,90<small>/mês</small></strong><small>cancele quando quiser</small></button>
-      <button type="button" class="pw-p on" data-plan="anual"><span class="pw-tag">mais vantajoso</span><b>Anual</b><strong>R$ 89,90<small>/ano</small></strong><small>R$ 7,49 por mês</small></button></div>
+      : `<div class="pw-plans"><button type="button" class="pw-p" data-plan="mensal"><b>Mensal</b><strong>R$ 12,90<small>/mês</small></strong><small>cancele quando quiser</small></button>
+      <button type="button" class="pw-p on" data-plan="anual"><span class="pw-tag">mais vantajoso</span><b>Anual</b><strong>R$ 99,90<small>/ano</small></strong><small>R$ 8,33 por mês</small></button>
+      <button type="button" class="pw-p" data-plan="vitalicio"><b>Vitalício</b><strong>R$ 299,90</strong><small>pagamento único</small></button></div>
       <button class="btn primary" id="pwgo">${IS_TWA ? 'Assinar Premium' : 'Assinar pelo Google Play'}</button>
       <p class="muted small" style="text-align:center;margin:10px 0 0">${IS_TWA ? 'Pagamento seguro pelo Google Play. Mensal e anual renovam automaticamente; cancele quando quiser na Play Store.' : 'A assinatura é feita pelo app Hankx na Google Play e libera o Premium nesta conta em todos os aparelhos, inclusive no computador. Mensal e anual renovam automaticamente; cancele quando quiser na Play Store.'}</p>`}
   </div>`);
@@ -891,14 +892,14 @@ async function subscribe(plan) {
   try { await playBuy(plan); } catch (e) { if (e.name !== 'AbortError') toast(e.message); reset(); }
 }
 async function nativeBuy(plan) {
-  const sku = (CFG.playSkus || {})[plan], B = HX_NATIVE.buy;
+  const sku = (CFG.playSkus || {})[plan] || 'premium_' + plan, B = HX_NATIVE.buy, unico = plan === 'vitalicio', productType = unico ? 'inapp' : 'subs';
   let prods;
-  try { prods = (await B.getProducts({ productIdentifiers: [sku], productType: 'subs' })).products || []; }
+  try { prods = (await B.getProducts({ productIdentifiers: [sku], productType })).products || []; }
   catch (e) { throw new Error('Não foi possível acessar o Google Play (' + (e.message || e) + ').'); }
   const p = prods.find(x => x.planIdentifier === sku) || prods[0];
   if (!p) throw new Error('Plano não encontrado no Google Play (' + sku + ').');
   let tx;
-  try { tx = await B.purchaseProduct({ productIdentifier: sku, planIdentifier: p.identifier, productType: 'subs' }); }
+  try { tx = await B.purchaseProduct(unico ? { productIdentifier: sku, productType } : { productIdentifier: sku, planIdentifier: p.identifier, productType }); }
   catch (e) { const m = String(e.message || e); if (/cancel/i.test(m)) { const x = new Error(m); x.name = 'AbortError'; throw x; } throw new Error(m); }
   const { data, error } = await sb.functions.invoke('play-verify', { body: { purchaseToken: tx.purchaseToken, sku } });
   if (error || !data?.active) throw new Error('Não foi possível confirmar a compra. Feche e abra o app para tentar de novo.');
@@ -915,7 +916,7 @@ async function playBuy(plan) {
   if (IS_NATIVE) return nativeBuy(plan);
   const PLAY = 'https://play.google.com/billing';
   if (!('getDigitalGoodsService' in window)) throw new Error('Pagamento pelo Google Play indisponível. Atualize o Chrome e o app pela Play Store.');
-  const sku = (CFG.playSkus || {})[plan];
+  const sku = (CFG.playSkus || {})[plan] || 'premium_' + plan;
   let items;
   try { items = await (await window.getDigitalGoodsService(PLAY)).getDetails([sku]); }
   catch (e) { throw new Error('Não foi possível acessar o Google Play (' + e.message + ').'); }
