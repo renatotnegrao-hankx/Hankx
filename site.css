@@ -300,3 +300,17 @@ a.gplay{text-decoration:none}
 .brand .wmark{height:78px;width:auto;aspect-ratio:640/632}
 .foot .brand .wmark{height:96px}
 html{color-scheme:dark}
+
+/* ===== Botões da Google Play no topo ===== */
+.gplay{display:inline-flex;align-items:center;gap:11px;padding:9px 20px 9px 15px;border-radius:14px;background:#000;border:1px solid #3d3d3d;color:#fff;text-decoration:none;line-height:1.1;transition:transform .15s,border-color .15s}
+.gplay:hover{border-color:#8a8a8a;transform:translateY(-1px)}
+.gplay small{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#cfcfcf;font-weight:700}
+.gplay b{display:block;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.btn.gp-mini{background:#000;border-color:#3d3d3d;color:#fff;padding:9px 14px}
+.btn.gp-mini:hover{border-color:#8a8a8a}
+@media (max-width:640px){
+  .btn.gp-mini{padding:9px 11px;font-size:14px}
+  .ctas .gplay{width:100%;justify-content:center}
+  .ctas .btn.big{width:100%}
+}
+@media (max-width:380px){ .btn.gp-mini span{display:none} }
