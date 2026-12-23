@@ -124,7 +124,7 @@ begin
     'anual',        (select count(*) from a where plan = 'anual'),
     'vitalicio',    (select count(*) from a where plan = 'vitalicio'),
     'cortesia',     (select count(*) from a where plan = 'cortesia'),
-    'mrr',          round((select count(*) from a where plan = 'mensal') * 9.90 + (select count(*) from a where plan = 'anual') * 89.90 / 12, 2),
+    'mrr',          round((select count(*) from a where plan = 'mensal') * 12.90 + (select count(*) from a where plan = 'anual') * 99.90 / 12, 2),
     'revenue_total',(select coalesce(sum(amount),0) from payments where status = 'approved'),
     'revenue_month',(select coalesce(sum(amount),0) from payments where status = 'approved' and created_at >= date_trunc('month', now())),
     'revenue_30d',  (select coalesce(sum(amount),0) from payments where status = 'approved' and created_at > now() - interval '30 days'),
