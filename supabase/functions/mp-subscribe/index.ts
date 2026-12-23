@@ -10,9 +10,9 @@ const cors = {
 };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 export const PLANS: Record<string, { amount: number; freq?: number; title: string }> = {
-  mensal: { amount: 9.9, freq: 1, title: 'HANKX Finanças Premium — mensal' },
-  anual: { amount: 89.9, freq: 12, title: 'HANKX Finanças Premium — anual' },
-  vitalicio: { amount: 199.9, title: 'HANKX Finanças Premium — vitalício' },
+  mensal: { amount: 12.9, freq: 1, title: 'HANKX Finanças Premium — mensal' },
+  anual: { amount: 99.9, freq: 12, title: 'HANKX Finanças Premium — anual' },
+  vitalicio: { amount: 299.9, title: 'HANKX Finanças Premium — vitalício' },
 };
 
 Deno.serve(async (req) => {

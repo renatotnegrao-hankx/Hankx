@@ -10,7 +10,7 @@ const cors = {
 };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 const b64url = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const PRICE: Record<string, number> = { mensal: 9.9, anual: 89.9, vitalicio: 199.9 };
+const PRICE: Record<string, number> = { mensal: 12.9, anual: 99.9, vitalicio: 299.9 };
 
 async function googleToken(sa: any): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
