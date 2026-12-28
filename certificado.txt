@@ -1,0 +1,25 @@
+Signer #1:
+
+Certificate #1:
+Owner: CN=Hankx Tecnologia Ltda, O=Hankx Tecnologia Ltda, L=Sao Paulo, ST=SP, C=BR
+Issuer: CN=Hankx Tecnologia Ltda, O=Hankx Tecnologia Ltda, L=Sao Paulo, ST=SP, C=BR
+Serial number: 2b7f73ac5a010f1e
+Valid from: Sun Dec 20 14:34:08 UTC 2026 until: Tue Dec 12 14:34:08 UTC 2056
+Certificate fingerprints:
+	 SHA1: B1:8A:7D:00:18:50:9A:4A:E8:9B:BF:26:C5:CF:D7:A0:A7:C9:56:77
+	 SHA256: E9:9C:0E:63:28:EE:9F:EE:40:1F:5E:E8:83:45:C2:FD:E0:AE:97:F9:EE:85:41:77:C5:E8:DB:67:FC:27:8F:9B
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 4096-bit RSA key
+Version: 3
+
+Extensions: 
+
+#1: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: 12 23 AC D7 F2 E9 5A 11   76 75 9B BF D2 0F 8C 1E  .#....Z.vu......
+0010: 4C 25 D6 A2                                        L%..
+]
+]
+
+
