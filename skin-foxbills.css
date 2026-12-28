@@ -1,0 +1,39 @@
+/* Tema FoxBills: aparência da "opção 1", somente no celular. Tablet e computador não são afetados. */
+@font-face{font-family:"Outfit";font-weight:100 900;font-display:swap;src:url(fonts/outfit-latin-wght-normal.woff2) format("woff2")}
+@media (max-width:559px), (max-width:899px) and (max-height:559px){
+body.skin-foxbills{--font:"Outfit","Nunito",system-ui,sans-serif;--radius:22px;--radius-s:14px;--accent:#ff9a3d;--accent-soft:rgba(255,132,20,.18);
+  --bg:#0b1436;--bg2:#0b1436;--card:#15204c;--card2:#1e2b61;--line:#2a3870;--text:#f2f4ff;--muted:#aeb7da;
+  --green:#57d99b;--green-d:#57d99b;--red:#ff949c;--red2:#ff949c;--orange:#ffc861;--blue:#8bb0ff;
+  --glass:var(--card);--glass-2:var(--card2);--glass-brd:var(--line);--glass-hi:0 0 transparent;--glass-sh:0 0 transparent;--glass-blur:none;
+  --hbar:radial-gradient(70% 150% at 100% 0,#b4530f,transparent 72%),#0a1a4a;--hbar-sh:transparent}
+body.skin-foxbills.light{--accent:#a84600;--accent-soft:#ffe9d2;--bg:#fff4e8;--bg2:#fff4e8;--card:#fff;--card2:#ffe9d2;--line:#f1dfcb;--text:#101a3f;--muted:#5a6382;
+  --green:#0b7a49;--green-d:#0b7a49;--red:#c62838;--red2:#c62838;--orange:#9a5b00;--blue:#1f5fe0}
+body.skin-foxbills #app::before{display:none}
+body.skin-foxbills .mbar,body.skin-foxbills .hello{border-radius:0!important;box-shadow:none!important}
+body.skin-foxbills .mbar::after,body.skin-foxbills .hello::after,body.skin-foxbills .hello svg.deco{display:none}
+body.skin-foxbills .tx.receita,body.skin-foxbills .tx.despesa,body.skin-foxbills .alert{background:var(--card)!important}
+body.skin-foxbills .tx,body.skin-foxbills .alert{border-radius:20px}
+body.skin-foxbills .ticon{background:var(--card2)!important;border-radius:14px;width:40px;height:40px;font-size:20px}
+/* cartão de saldo azul-marinho com brilho laranja */
+body.skin-foxbills .card:has(>.summary){--card2:#1e2b61;--line:#2a3870;--text:#fff;--muted:#aeb7da;--accent:#ffb066;--green:#57d99b;--red:#ff949c;color:#fff;
+  background:radial-gradient(75% 110% at 100% 0,#b4530f,transparent 70%),#0a1a4a!important;border-color:#2a3870!important}
+body.skin-foxbills .card:has(>.summary) .big{color:#fff;font-size:clamp(22px,7vw,30px)}
+body.skin-foxbills .card:has(>.summary) .rdbox{background:#1e2b61!important;border-color:transparent!important;border-radius:16px}
+body.skin-foxbills .lbl{text-transform:none;letter-spacing:0;font-size:13px}
+/* seletores e botões */
+body.skin-foxbills .seg{border-radius:16px!important;padding:4px}body.skin-foxbills .seg button{border-radius:12px!important;min-height:40px}
+body.skin-foxbills .seg button.on,body.skin-foxbills .btn.primary{background:#ff8414!important;color:#0a1538!important;font-weight:700;box-shadow:none!important;text-shadow:none}
+body.skin-foxbills .btn.primary{border-radius:16px;box-shadow:0 4px 0 #c95600!important}body.skin-foxbills .btn.primary:active{transform:translateY(4px);box-shadow:none!important}
+body.skin-foxbills .seg.rd button.on.rec{background:#0b7a49!important;color:#fff!important}body.skin-foxbills .seg.rd button.on.desp{background:#c62838!important;color:#fff!important}
+body.skin-foxbills .accchip{border-radius:14px}body.skin-foxbills .accchip.on,body.skin-foxbills .pill.on{background:#0a1a4a!important;color:#fff!important;border-color:#2a3870!important;box-shadow:none!important}
+body.skin-foxbills .accchip.on::after{background:#ff8414}
+body.skin-foxbills .fab{background:#ff8414!important;color:#0a1538!important;border:0!important;border-radius:22px;box-shadow:0 5px 0 #c95600,0 10px 22px rgba(0,0,0,.3)!important;bottom:calc(88px + var(--adh,0px) + var(--safe-bot))}
+body.skin-foxbills .fab .ico,body.skin-foxbills .fab svg{color:#0a1538}
+/* barra de baixo encostada, como na opção 1 */
+body.skin-foxbills .tabbar{left:0!important;right:0;bottom:0!important;max-width:none;border-radius:22px 22px 0 0;padding:8px 6px calc(10px + var(--safe-bot))!important;background:var(--card)!important;border:0!important;box-shadow:0 -4px 20px rgba(10,21,56,.14)!important}
+body.skin-foxbills .tabbar button.on{background:none;color:var(--accent);font-weight:700}
+body.skin-foxbills #modal .sheet{background:var(--card)!important;border:0!important;border-radius:26px 26px 0 0}
+body.skin-foxbills .in{background:var(--bg);border-radius:14px}
+body.skin-foxbills .opt{border-radius:18px}body.skin-foxbills .opt.on{border-color:#ff8414!important;background:var(--card2)!important}
+body.skin-foxbills .cal .d.today{background:var(--card2)}
+}
